@@ -182,7 +182,10 @@ const FS=[[16,'Normal'],[19,'Grande'],[22,'Muito grande'],[26,'Enorme']];
 const TEMAS=[['acolhida','Acolhida (cores do logo)'],['areia','Areia e pinho'],['marinho','Marinho e ouro'],['claro','Claro'],['escuro','Escuro'],['suave','Suave'],['contraste','Alto contraste'],['auto','Automático']];
 if(!S.set.pal){S.set.pal=1;if(S.set.tema==='auto')S.set.tema='acolhida'}
 if(S.set.pal<2){S.set.pal=2;if(S.set.tema==='areia')S.set.tema='acolhida'}
-function applyLook(){const h=document.documentElement;h.style.fontSize=S.set.fs+'px';TEMAS.forEach(([k])=>h.classList.toggle('t-'+k,S.set.tema===k))}
+const pkey=()=>String(S.set.by||'').trim().toLowerCase();
+function getLook(){const pf=(S.set.perfis||{})[pkey()]||{};return {fs:pf.fs||S.set.fs,tema:pf.tema||S.set.tema,meu:!!(pf.fs||pf.tema)}}
+function setLook(k,v){const meu=S.set.lookModo==='meu'&&pkey();if(meu){S.set.perfis=S.set.perfis||{};(S.set.perfis[pkey()]=S.set.perfis[pkey()]||{})[k]=v}else{S.set[k]=v}applyLook()}
+function applyLook(){const h=document.documentElement,L=getLook();h.style.fontSize=L.fs+'px';TEMAS.forEach(([k])=>h.classList.toggle('t-'+k,L.tema===k))}
 applyLook();
 
 /* ---------- fotos (IndexedDB, só neste aparelho) ---------- */
@@ -364,7 +367,7 @@ function termosView(){return `<div class="hero"><div class="wrap"><div class="lo
 V.hoje=()=>{
  const p=P();
  if(!p)return `<div class="hero"><div class="wrap"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"></div><div class="logoh" aria-hidden="true"></div><h1>Bem-vindo à Acolhida</h1><p>A agenda e o diário de quem cuida de idosos, pessoas acamadas e pessoas com deficiência.</p><div class="row" style="margin-top:14px"><button class="btn wh" data-act="novaPessoa">Cadastrar ${TERMO().um}</button><button class="btn wh" data-act="colar">Recebi um convite</button><button class="btn acc" data-act="exemplo">Ver com exemplo</button></div></div></div>
- <div class="wrap"><section class="blk card"><h3>Escolha o tamanho da letra</h3><div class="seg" style="margin-top:10px">${FS.map(([v,n])=>`<button class="${S.set.fs===v?'on':''}" data-act="setfs" data-id="${v}" style="font-size:${v}px">${n}</button>`).join('')}</div><h3 style="margin-top:14px">Cores</h3><div class="seg" style="margin-top:10px">${TEMAS.slice(0,3).map(([k,n])=>`<button class="${S.set.tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>
+ <div class="wrap"><section class="blk card"><h3>Escolha o tamanho da letra</h3><div class="seg" style="margin-top:10px">${FS.map(([v,n])=>`<button class="${getLook().fs===v?'on':''}" data-act="setfs" data-id="${v}" style="font-size:${v}px">${n}</button>`).join('')}</div><h3 style="margin-top:14px">Cores</h3><div class="seg" style="margin-top:10px">${TEMAS.slice(0,3).map(([k,n])=>`<button class="${getLook().tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>
  <div class="card"><h3>O que dá para fazer</h3><ul><li>Agenda de remédios e rotinas com alarme: banho, virar, sentar, dieta e água por sonda ou pela boca.</li><li>Foto da posição depois de virar, da receita e da visita da EMAD.</li><li>Prontuário com tudo o que aconteceu, dia a dia.</li><li>Resumo para a família pelo WhatsApp.</li><li>Guia passo a passo dos cuidados, com vídeos.</li></ul><p class="mut" style="margin:0">Os dados ficam guardados só neste celular.</p></div></div>`;
  const lt=logsOf(p.id,today());let hero;const iv=+p.decubito||0;
  if(iv){
@@ -596,8 +599,20 @@ V.ficha=()=>{
  ${look()}${cfg()}</div>`;
 };
 function aviso(p){return ED()?'':`<div class="card so-usuario" style="margin-bottom:12px;border:2px solid var(--pri)"><b>${p.adminNome?'Configurado por '+esc(p.adminNome):'Configurado pela administração'}.</b><br><span class="mut">Você registra os cuidados. Remédios, rotinas, estoque e passo a passo são definidos pela administração e chegam por código de atualização.</span></div>`}
-function look(){return `<section class="blk card"><h3>Aparência</h3><p class="mut" style="margin:4px 0 8px">Tamanho da letra</p><div class="seg">${FS.map(([v,n])=>`<button class="${S.set.fs===v?'on':''}" data-act="setfs" data-id="${v}">${n}</button>`).join('')}</div><p class="mut" style="margin:14px 0 8px">Tema</p><div class="seg">${TEMAS.map(([k,n])=>`<button class="${S.set.tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>`}
+function look(){const L=getLook();return `<section class="blk card"><h3>Aparência</h3><button class="btn sm lt" data-act="aparencia" style="margin:6px 0">Abrir aparência (letra, tema e para quem salvar)</button><p class="mut" style="margin:4px 0 8px">Tamanho da letra</p><div class="seg">${FS.map(([v,n])=>`<button class="${L.fs===v?'on':''}" data-act="setfs" data-id="${v}">${n}</button>`).join('')}</div><p class="mut" style="margin:14px 0 8px">Tema</p><div class="seg">${TEMAS.map(([k,n])=>`<button class="${L.tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>`}
 function sobre(){return `<section class="blk card"><h3 style="margin-bottom:8px">Sobre a Acolhida</h3><details><summary>Avisos importantes</summary><ul style="margin-top:0;padding-left:1.2rem">${AVISOS.map(a=>`<li>${a}</li>`).join('')}</ul></details><div class="row" style="margin-top:8px"><button class="btn acc" data-act="avaliar">Avaliar o app</button></div><p class="mut" style="font-size:.88rem;margin-bottom:0">Versão de teste · by Giovanni Alves / Gijo Alves</p></section>`}
+const SW={acolhida:['#f3f0ea','#234368','#D65A31'],areia:['#ece6da','#1f4a40','#F07A2B'],marinho:['#152440','#efe9dd','#B8904A'],claro:['#f2f4fa','#2340a0','#e8572e'],escuro:['#0e1322','#8aa3ff','#e8572e'],suave:['#f5f0e8','#4a69b0','#d9673f'],contraste:['#ffffff','#002b99','#000000'],auto:['#f2f4fa','#0e1322','#2340a0']};
+function aparencia(todos){
+ const L=getLook(),nome=String(S.set.by||'').trim(),modo=S.set.lookModo==='meu'&&nome?'meu':'todos',lista=todos||!['acolhida','areia','marinho'].includes(L.tema)?TEMAS:TEMAS.slice(0,3);
+ $('dform').innerHTML=`<div class="row"><h2 class="sp">Aparência</h2><button type="button" class="x" data-act="close" aria-label="Fechar">×</button></div>
+ <b>Tamanho da letra</b><div class="seg">${FS.map(([v,n])=>`<button type="button" class="${L.fs===v?'on':''}" data-act="setfs" data-id="${v}" style="font-size:${v}px">${n}</button>`).join('')}</div>
+ <b>Tema</b><div class="list">${lista.map(([k,n])=>`<button type="button" class="item" data-act="settema" data-id="${k}" style="cursor:pointer;text-align:left;${L.tema===k?'border:2px solid var(--pri)':''}"><span style="display:flex;gap:4px">${(SW[k]||[]).map(c=>`<i style="width:22px;height:22px;border-radius:50%;background:${c};border:1px solid rgba(0,0,0,.15);display:block"></i>`).join('')}</span><b class="sp">${n}</b>${L.tema===k?'<span class="tag ok">em uso</span>':''}</button>`).join('')}</div>
+ ${lista.length<TEMAS.length?`<button type="button" class="btn sm lt" data-act="maisTemas">Mais temas (claro, escuro, alto contraste…)</button>`:''}
+ <b>Salvar esta aparência para</b><div class="seg"><button type="button" class="${modo==='meu'?'on':''}" data-act="lookModo" data-id="meu" ${nome?'':'disabled'}>Só para ${nome?esc(nome.split(' ')[0]):'mim'}</button><button type="button" class="${modo==='todos'?'on':''}" data-act="lookModo" data-id="todos">Todos neste celular</button></div>
+ <p class="mut" style="margin:0;font-size:.85rem">${nome?`Com "só para ${esc(nome.split(' ')[0])}", quando outra pessoa tocar em "Cuidando agora" e colocar o nome dela, o app muda para a aparência dela.`:'Para salvar só para você, primeiro diga quem está cuidando agora (na tela Hoje).'}</p>
+ <button type="button" class="btn" data-act="close">Pronto</button>`;
+ onSub=null;if(!$('dlg').open)openDlg();
+}
 function cfg(){return sobre()+`<section class="blk card"><h3 style="margin-bottom:8px">Ajustes</h3><p class="mut" style="margin:0 0 6px">Como chamar quem você cuida</p><div class="seg" style="margin-bottom:12px">${[['assistida','Pessoa assistida'],['cliente','Cliente']].map(([k,n])=>`<button class="${(S.set.termo||'assistida')===k?'on':''}" data-act="termo" data-id="${k}">${n}</button>`).join('')}</div>
  <label style="display:flex;flex-direction:column;gap:4px;font-weight:700;margin-bottom:10px">Quem está cuidando agora (aparece nos registros)<input id="byname" class="fld" value="${esc(S.set.by||'')}"></label>
  <div class="row"><button class="btn sm lt" data-act="testsom" data-id="sino">Testar alarme</button><button class="btn sm lt" data-act="backup">Copiar backup</button><button class="btn sm lt" data-act="restore">Restaurar backup</button></div>
@@ -670,7 +685,7 @@ function turForm(t){
 }
 function quemForm(){
  const p=P(),nomes=[...new Set([...S.tur.filter(t=>t.pid===p.id).map(t=>t.quem),S.fam.admin.n,...(S.fam.mem||[]).map(m=>m.n)].filter(Boolean))];
- sheet('Quem está cuidando agora?',`${nomes.length?`<div class="opts">${nomes.map(n=>`<label><input type="radio" name="q" value="${esc(n)}" ${n===S.set.by?'checked':''}>${esc(n)}</label>`).join('')}</div>`:''}<label>Ou escreva o nome<input name="qx" value=""></label><p class="mut" style="margin:0;font-size:.9rem">Esse nome vai em cada registro feito neste celular.</p>`,o=>{const v=String(o.qx||o.q||'').trim();if(!v){toast('Escolha um nome');return false}S.set.by=v});
+ sheet('Quem está cuidando agora?',`${nomes.length?`<div class="opts">${nomes.map(n=>`<label><input type="radio" name="q" value="${esc(n)}" ${n===S.set.by?'checked':''}>${esc(n)}</label>`).join('')}</div>`:''}<label>Ou escreva o nome<input name="qx" value=""></label><p class="mut" style="margin:0;font-size:.9rem">Esse nome vai em cada registro feito neste celular.</p>`,o=>{const v=String(o.qx||o.q||'').trim();if(!v){toast('Escolha um nome');return false}S.set.by=v;applyLook()});
 }
 function passoForm(x){
  const n=!x;x=x||{n:'',p:[],url:''};
@@ -934,8 +949,9 @@ const A={
  plCopy:async k=>{const {txt}=await plRegistrar(k);copy(txt);return 1},copyTxt:()=>{copy($('ptxt').value);return 1},
  copyFicha:()=>{const p=P();copy(`FICHA DE EMERGÊNCIA: ${p.nome}\nCondições: ${p.cond||'-'}\nAlergias: ${p.alerg||'-'}\nDispositivos: ${p.disp||'-'}\nComunicação: ${p.com||'-'}\nRemédios: ${S.meds.filter(m=>m.pid===p.id).map(m=>m.nome+' '+m.dose).join('; ')||'-'}\nPlano: ${p.plano||'-'}\nEquipe: ${p.medico||'-'}\nContatos: ${(p.cont||[]).filter(c=>c.n||c.t).map(c=>c.n+' '+c.t).join('; ')||'-'}`);return 1},
  exemplo:()=>{exemplo()},close:()=>{closeSheet();return 1},
- setfs:v=>{S.set.fs=+v;applyLook()},settema:v=>{S.set.tema=v;applyLook()},
- font:()=>{const i=FS.findIndex(f=>f[0]===S.set.fs);S.set.fs=FS[(i+1)%FS.length][0];applyLook();toast('Letra: '+FS.find(f=>f[0]===S.set.fs)[1])},
+ setfs:v=>{setLook('fs',+v);if($('dlg').open){aparencia();return 1}},settema:v=>{setLook('tema',v);if($('dlg').open){aparencia();return 1}},
+ lookModo:v=>{S.set.lookModo=v;save();aparencia();return 1},maisTemas:()=>{aparencia(true);return 1},aparencia:()=>{aparencia();return 1},
+ font:()=>{aparencia();return 1},
  testsom:(v,b)=>{const s=b.closest('form')?.som?.value||v||'sino';ring(s);return 1},
  guiar:i=>{guiar(i);return 1},gnext:()=>{gp++;stepView();return 1},gprev:()=>{gp=Math.max(0,gp-1);stepView();return 1},
  gfim:()=>{const r=G.reg||'nota';closeSheet();logForm(r);return 1},
@@ -969,7 +985,7 @@ document.addEventListener('change',async e=>{
  if(t.name==='audio'&&t.closest('[data-rec]')&&t.files&&t.files[0]){const box=t.closest('[data-rec]'),a=box.querySelector('.rec-a');a.src=URL.createObjectURL(t.files[0]);a.hidden=false;box.querySelector('.rec-d').hidden=false;return}
  if(t.dataset.learn){S.learn[t.dataset.learn]=t.checked;save();render()}
  else if(t.id==='vday'){vday=t.value||today();render()}
- else if(t.id==='byname'){S.set.by=t.value.trim();save()}
+ else if(t.id==='byname'){S.set.by=t.value.trim();applyLook();save()}
 });
 
 /* ---------- alarmes ---------- */

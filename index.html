@@ -101,8 +101,10 @@ details>summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(-
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border-radius:16px;min-height:48px;padding:.3rem .9rem;font-weight:800}
 
-body.ro [data-act=addDieta],body.ro [data-act=editDieta],body.ro [data-act=addMed],body.ro [data-act=editMed],body.ro [data-act=addRot],body.ro [data-act=editRot],body.ro [data-act=rotPadrao],body.ro [data-act=addEst],body.ro [data-act=editEst],body.ro [data-act=estPadrao],body.ro [data-act=addTur],body.ro [data-act=editTur],body.ro [data-act=editPerson],body.ro [data-act=delPerson],body.ro [data-act=editFam],body.ro [data-act=addPasso],body.ro [data-act=editPasso],body.ro [data-act=convite]{display:none!important}
-body.bemv nav.tabs,body.bemv header.top{display:none!important}.brand{cursor:pointer}body:not(.ro) .so-usuario{display:none!important}body.obs [data-act=qa],body.obs [data-act=feito],body.obs [data-act=naofeito],body.obs [data-act=undo],body.obs [data-act=addDoc],body.obs [data-act=plantao],body.obs [data-act=quem],body.obs [data-act=chegada],body.obs [data-act=enviarReg],body.obs [data-act=delLog],body.obs [data-act=delDoc],body.obs [data-act=usar],body.obs [data-act=compra],body.obs [data-act=voltou],body.obs .so-cuid{display:none!important}body:not(.obs) .so-fam{display:none!important}body.ro .so-admin{display:none!important}
+body.ro [data-act=addDieta],body.ro [data-act=editDieta],body.ro [data-act=addMed],body.ro [data-act=addCons],body.ro [data-act=addProf],body.ro [data-act=editCons],body.ro [data-act=editProf],body.ro [data-act=editMed],body.ro [data-act=addRot],body.ro [data-act=editRot],body.ro [data-act=rotPadrao],body.ro [data-act=addEst],body.ro [data-act=editEst],body.ro [data-act=estPadrao],body.ro [data-act=addTur],body.ro [data-act=editTur],body.ro [data-act=editPerson],body.ro [data-act=delPerson],body.ro [data-act=editFam],body.ro [data-act=addPasso],body.ro [data-act=editPasso],body.ro [data-act=convite]{display:none!important}
+body.bemv nav.tabs,body.bemv header.top{display:none!important}.brand{cursor:pointer}.vgrid{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:end}.vlbl{margin:0 0 4px;font-weight:900;letter-spacing:.08em;color:var(--mut);font-size:.8rem}.vcard{background:var(--card);border:3px solid var(--pri);border-radius:22px;padding:18px 12px;text-align:center}.vcard.vsm{border-width:2px;border-color:var(--line);opacity:.9}.vemo{font-size:clamp(3.4rem,14vw,6rem);line-height:1.1}.vsm .vemo{font-size:clamp(2.2rem,9vw,3.6rem)}.vnome{font-size:1.4rem;font-weight:900;margin-top:4px}.vsm .vnome{font-size:1.05rem}.vstrip{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}.vmini{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;min-width:58px;padding:6px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:1.6rem}.vmini small{font-size:.72rem;color:var(--mut);font-weight:800}.vmini.ok{opacity:.55}.vmini.no{opacity:.45}.vmini.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.vmini b{position:absolute;top:-6px;right:-4px;background:var(--ok,#2e7d4f);color:#fff;border-radius:50%;width:20px;height:20px;font-size:.8rem;display:grid;place-content:center}.vmini.no b{background:var(--mut)}
+#rvis.full{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:16px;margin:0}#rvis.full .vemo{font-size:clamp(6rem,30vw,12rem)}#rvis.full .vnome{font-size:2rem}#rvis.full #rvClose{display:flex!important}@media (max-width:520px){.vgrid{grid-template-columns:1fr}}
+body:not(.ro) .so-usuario{display:none!important}body.obs [data-act=qa],body.obs [data-act=feito],body.obs [data-act=naofeito],body.obs [data-act=undo],body.obs [data-act=addDoc],body.obs [data-act=plantao],body.obs [data-act=quem],body.obs [data-act=chegada],body.obs [data-act=enviarReg],body.obs [data-act=delLog],body.obs [data-act=delDoc],body.obs [data-act=usar],body.obs [data-act=compra],body.obs [data-act=voltou],body.obs .so-cuid{display:none!important}body:not(.obs) .so-fam{display:none!important}body.ro .so-admin{display:none!important}
 .glass,nav.tabs,.seg button,.filters button,.chip{background:color-mix(in srgb,var(--card) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 50%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 -1px 0 rgb(0 0 0/.04),0 6px 20px rgb(0 0 0/.08)}
 :root.t-marinho :is(nav.tabs,.seg button,.filters button),:root.t-escuro :is(nav.tabs,.seg button,.filters button){border-color:rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 6px 20px rgb(0 0 0/.3)}
 .chip{color:var(--bink);background:color-mix(in srgb,var(--bink) 12%,transparent);border-color:color-mix(in srgb,var(--bink) 22%,transparent)}
@@ -162,7 +164,7 @@ header.top .topbar{justify-content:space-between}
 <script>
 {
 const K='cuidarmais_v1';
-const blank=()=>({people:[],cur:null,meds:[],rot:[],logs:[],docs:[],est:[],tur:[],passos:[],dietas:[],learn:{},fam:{admin:{},mem:[]},set:{fs:19,tema:'acolhida'}});
+const blank=()=>({people:[],cur:null,meds:[],rot:[],logs:[],docs:[],est:[],tur:[],passos:[],dietas:[],cons:[],profs:[],learn:{},fam:{admin:{},mem:[]},set:{fs:19,tema:'acolhida'}});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.people)){S=Object.assign(blank(),d);S.set=Object.assign(blank().set,d.set||{});S.fam=Object.assign(blank().fam,d.fam||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Memória do celular cheia: faça backup')}};
@@ -180,9 +182,9 @@ let VC='';// 'ver como' do administrador, só para testar neste celular
 const ADM0=()=>{const p=P();return !p||(p.papel!=='usuario'&&p.papel!=='familiar')};
 const ED=()=>ADM0()&&!VC;
 const OB=()=>P()?.papel==='familiar'||(ADM0()&&VC==='familiar');
-const OBS=new Set(['entrada','saida','qa','feito','naofeito','undo','addDoc','plantao','quem','chegada','enviarReg','gfim','rec','phTake','usar','compra','voltou','delLog','delDoc','plShare','plZap']);
+const OBS=new Set(['stCons','addCons','editCons','delCons','addProf','editProf','delProf','entrada','saida','qa','feito','naofeito','undo','addDoc','plantao','quem','chegada','enviarReg','gfim','rec','phTake','usar','compra','voltou','delLog','delDoc','plShare','plZap']);
 const PAPEL=()=>ED()?'Administrador':OB()?'Familiar (só acompanha)':'Cuidador(a)';
-const ADMIN=new Set(['addDieta','editDieta','delDieta','addMed','editMed','delMed','addRot','editRot','delRot','rotPadrao','addEst','editEst','delEst','estPadrao','addTur','editTur','delTur','editPerson','delPerson','editFam','addPasso','editPasso','delPasso','convite','convCuid','convFam']);
+const ADMIN=new Set(['addDieta','editDieta','delDieta','addMed','editMed','delMed','addRot','editRot','delRot','rotPadrao','addEst','editEst','delEst','estPadrao','addTur','editTur','delTur','editPerson','delPerson','editFam','addPasso','editPasso','delPasso','convite','convCuid','convFam','addCons','editCons','delCons','addProf','editProf','delProf']);
 const DOACAO={pix:'',nome:'Giovani Alves',link:''};// preencher a chave PIX e/ou link de doação
 const LINK='https://acolhidaapp.com.br/';
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -252,6 +254,9 @@ const I={
  elim:'<circle cx="12" cy="12" r="8"/><path d="M8 12h8"/>',
  vitais:'<path d="M3 12h4l2-5 4 10 2-5h6"/>',
  decubito:'<path d="M3 18V8M3 14h18v4M7 11a2 2 0 1 0 0-.1M11 11h8a2 2 0 0 1 2 2v1"/>',
+ sono:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ situacao:'<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ conquista:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
  higiene:'<path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0"/>',
  humor:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
  nota:'<path d="M4 20h4l11-11-4-4L4 16z"/>',
@@ -268,9 +273,13 @@ const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${I[k]||I.nota}</svg>
 /* ---------- catálogos ---------- */
 const AVISOS=['A Acolhida é um assistente do cuidador: ajuda a anotar, organizar e lembrar. É mais uma ferramenta de apoio, não a solução.','Não é prontuário médico e não substitui médico, enfermagem, cuidador nem a equipe de saúde.','Não diagnostica, não prescreve, não muda doses e não decide de quanto em quanto tempo virar a pessoa. Isso vem sempre da orientação profissional.','O alarme é só um reforço. Ele pode falhar (celular no silencioso, sem bateria, app fechado, sem internet). A responsabilidade pelos cuidados continua sendo de quem cuida.','Nada é marcado como feito sozinho: só conta o que uma pessoa confirmou.','Foto de identificação: só uma, para reconhecer a pessoa assistida, com autorização da família. Nas fotos de cuidado: nunca mostre o rosto e cubra as partes íntimas. Fotografe só o necessário, sempre preservando a dignidade da pessoa assistida.','Em emergência, ligue 192 (SAMU).','Nesta versão de teste os dados ficam no seu celular. Cuide de quem tem acesso a ele.'];
 const TABS=[['hoje','Hoje'],['agenda','Agenda'],['pront','Prontuário'],['guia','Guia'],['ficha','Ficha']];
-const TIPOS={idoso:'Pessoa idosa',acamado:'Pessoa acamada',especial:'Pessoa com deficiência / necessidades especiais'};
+const TIPOS={idoso:'Pessoa idosa',acamado:'Pessoa acamada',especial:'Pessoa com deficiência',crianca:'Criança ou adolescente',neuro:'Autismo / neurodivergência',reab:'Recuperação / reabilitação'};
+const QAK={crianca:['agua','refeicao','elim','higiene','sono','situacao','conquista','humor','vitais','medica','nota'],neuro:['agua','refeicao','elim','higiene','sono','situacao','conquista','humor','vitais','medica','nota'],reab:['agua','refeicao','higiene','vitais','pele','humor','conquista','medica','nota'],especial:['decubito','agua','refeicao','elim','higiene','vitais','humor','pele','sono','conquista','medica','nota']};
+const qaDe=p=>{const ks=QAK[p&&p.tipo];return ks?ks.map(k=>QA.find(q=>q.k===k)).filter(Boolean):QA.filter(q=>!['sono','situacao','conquista'].includes(q.k))};
+const VISUAL=p=>p&&(p.tipo==='crianca'||p.tipo==='neuro'||p.visual==='1');
+const EMOS=['☀️','🪥','🚿','🥣','🍎','🍽️','💧','💊','🎒','🏫','📚','🧩','🎨','⚽','🛝','🧸','🎵','📺','🚗','🩺','🗣️','🧘','🛁','🌙','😴','🛏️','👕','🚽','🤗','⭐'];
 const POS=['Barriga para cima','Lado direito','Lado esquerdo','Sentado / cadeira'];
-const RT={banho:['Banho','higiene'],posicao:['Mudar de posição','decubito'],sentar:['Sentar / levantar da cama','sentar'],sonda_dieta:['Dieta por sonda','sonda'],sonda_agua:['Água por sonda','sonda'],agua:['Água pela boca','agua'],refeicao:['Refeição','refeicao'],bucal:['Higiene bucal','higiene'],fralda:['Troca de fralda','elim'],exercicio:['Exercício / fisioterapia','sentar'],sinais:['Medir sinais vitais','vitais'],outro:['Outra rotina','nota']};
+const RT={banho:['Banho','higiene'],posicao:['Mudar de posição','decubito'],sentar:['Sentar / levantar da cama','sentar'],sonda_dieta:['Dieta por sonda','sonda'],sonda_agua:['Água por sonda','sonda'],agua:['Água pela boca','agua'],refeicao:['Refeição','refeicao'],bucal:['Higiene bucal','higiene'],fralda:['Troca de fralda','elim'],exercicio:['Exercício / fisioterapia','sentar'],acordar:['Acordar','sono'],escola:['Escola','nota'],terapia:['Terapia','medica'],atividade:['Atividade / brincar','conquista'],descanso:['Descanso','sono'],dormir:['Dormir','sono'],sinais:['Medir sinais vitais','vitais'],outro:['Outra rotina','nota']};
 const SONS={suave:'Suave',sino:'Sino',alerta:'Alerta',urgente:'Urgente'};
 const DOCT_OLD=['Receita','Visita EMAD / atenção domiciliar','Visita médica','Enfermagem','Fisioterapia / fono','Exame','Laudo / relatório','Observação do prontuário','Outro documento'];
 
@@ -313,9 +322,9 @@ const SEV={'Pele íntegra':0,'Cicatrizada':0,'Sem alteração':0,'Vermelhidão':
 const LOCAIS=['Cóccix / sacro','Calcanhar direito','Calcanhar esquerdo','Quadril direito','Quadril esquerdo','Cotovelo','Orelha','Costas','Joelho','Outro'];
 const QA=[
  {k:'decubito',n:'Mudar posição'},{k:'agua',n:'Água'},{k:'refeicao',n:'Refeição / sonda'},{k:'elim',n:'Fralda / banheiro'},
- {k:'higiene',n:'Banho / higiene'},{k:'vitais',n:'Sinais vitais'},{k:'humor',n:'Comportamento'},{k:'pele',n:'Pele / ferida'},{k:'medica',n:'Área médica'},{k:'nota',n:'Anotação'}
+ {k:'higiene',n:'Banho / higiene'},{k:'vitais',n:'Sinais vitais'},{k:'humor',n:'Comportamento'},{k:'pele',n:'Pele / ferida'},{k:'sono',n:'Sono'},{k:'situacao',n:'Situação / acontecimento'},{k:'conquista',n:'Conquista / evolução'},{k:'medica',n:'Área médica'},{k:'nota',n:'Anotação'}
 ];
-const QN=Object.fromEntries(QA.map(q=>[q.k,q.n]));Object.assign(QN,{entrada:'Entrada no turno',saida:'Saída do turno',chegada:'Chegada confirmada',pele:'Pele / ferida',med:'Remédio',rot:'Rotina',foto:'Foto',doc:'Prontuário',plantao:'Passagem de plantão'});
+const QN=Object.fromEntries(QA.map(q=>[q.k,q.n]));Object.assign(QN,{consulta:'Consulta',entrada:'Entrada no turno',saida:'Saída do turno',chegada:'Chegada confirmada',pele:'Pele / ferida',med:'Remédio',rot:'Rotina',foto:'Foto',doc:'Prontuário',plantao:'Passagem de plantão'});
 const radios=(n,a,sel=0)=>`<div class="opts">${a.map((o,i)=>`<label><input type="radio" name="${n}" value="${esc(o)}" ${i===sel?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
 const checks=(n,a,sel=-1)=>`<div class="opts">${a.map((o,i)=>`<label><input type="checkbox" name="${n}" value="${esc(o)}" ${i===sel?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
 const FOTO_AVISO='<b>Antes da foto:</b> nunca mostre o rosto. Cubra as partes íntimas com um paninho; se a lesão for na região íntima, enquadre só a lesão. Fotografe apenas o necessário e preserve a dignidade da pessoa.';
@@ -334,7 +343,10 @@ const FORMS={
  higiene:d=>checks('tp',['Banho no chuveiro','Banho no leito','Higiene íntima','Higiene bucal / prótese','Troca de roupa','Troca de roupa de cama','Hidratação da pele','Unhas / cabelo'],d.sel??-1)+`<label>Observação<input name="obs"></label>`,
  humor:()=>`${checks('tp',['Calmo','Alegre','Triste','Ansioso','Agitado','Confuso','Crise sensorial','Convulsão','Recusou cuidados','Dor'],0)}<div class="g2"><label>Duração (min)<input name="dur" type="number" inputmode="numeric"></label><label>O que ajudou<input name="aj"></label></div><label>O que aconteceu antes<input name="gat"></label>`,
  pele:()=>`<label>Local<input name="loc" list="locais" placeholder="Cóccix, calcanhar direito…"><datalist id="locais">${LOCAIS.map(l=>`<option value="${l}">`).join('')}</datalist></label><b>Como está</b>${radios('asp',PELE,1)}<label>Tamanho aproximado (cm, opcional)<input name="tam" type="number" inputmode="decimal" step="0.1"></label><label>Curativo / cuidado feito<input name="cur" placeholder="trocado curativo, hidratante, protetor…"></label><p class="mut" style="margin:0;font-size:.88rem">É só um registro para acompanhar. Qualquer alteração, avise a equipe de saúde.</p>`,
- nota:()=>`<label>Anotação para a família ou o próximo cuidador<textarea name="txt" rows="4"></textarea></label>`
+ nota:()=>`<label>Anotação para a família ou o próximo cuidador<textarea name="txt" rows="4"></textarea></label>`,
+ sono:()=>`<b>Como dormiu</b>${radios('q',['Dormiu bem','Acordou algumas vezes','Dormiu mal','Não dormiu'])}<div class="g2"><label>Dormiu às<input type="time" name="ini"></label><label>Acordou às<input type="time" name="fim"></label></div><label>Observação<input name="obs" placeholder="cochilou à tarde, acordou com barulho…"></label>`,
+ situacao:()=>`<label>O que aconteceu<textarea name="txt" rows="3" placeholder="Descreva com suas palavras"></textarea></label><b>Contexto (se ajudar)</b>${checks('ctx',['Mudança de ambiente','Mudança de rotina','Barulho / estímulo forte','Luz / cheiro / toque','Fome ou sono','Desconforto ou dor','Lugar com muita gente','Outro'])}<label>O que ajudou<input name="ajudou" placeholder="fone, lugar calmo, abraço, explicar antes…"></label><label>Preferência observada<input name="pref"></label><p class="mut" style="margin:0;font-size:.85rem">Só registro da família. O app não avalia nem classifica.</p>`,
+ conquista:()=>`<label>O que a pessoa conseguiu ou mudou<textarea name="txt" rows="3" placeholder="Ex.: escovou os dentes sozinho, falou uma palavra nova, andou até a sala"></textarea></label><b>Área</b>${radios('area',['Comunicação','Autonomia','Escola','Convivência','Movimento','Alimentação','Outro'],-1)}<p class="mut" style="margin:0;font-size:.85rem">Registre conquistas e mudanças percebidas. Sem notas ou classificações.</p>`
 };
 
 function resumo(l){
@@ -348,6 +360,10 @@ function resumo(l){
   case 'decubito':return d.pos+' · pele: '+String(d.pele||'').toLowerCase()+(d.loc?' ('+d.loc+')':'');
   case 'humor':return (d.tp||[]).join(', ')+(d.dur?' · '+d.dur+' min':'')+(d.gat?' · antes: '+d.gat:'')+(d.aj?' · ajudou: '+d.aj:'');
   case 'nota':case 'plantao':return d.txt;
+  case 'consulta':return (d.esp||'Consulta')+(d.prof?' · '+d.prof:'')+': '+(CST[d.st]?CST[d.st][0].toLowerCase():'');
+  case 'sono':return (d.q||'')+(d.ini?' · dormiu '+d.ini:'')+(d.fim?' · acordou '+d.fim:'')+(d.obs?' · '+d.obs:'');
+  case 'situacao':return (d.txt||'')+(d.ctx&&[].concat(d.ctx).length?' · contexto: '+[].concat(d.ctx).join(', ').toLowerCase():'')+(d.ajudou?' · ajudou: '+d.ajudou:'')+(d.pref?' · preferência: '+d.pref:'');
+  case 'conquista':return (d.area?d.area+': ':'')+(d.txt||'');
   case 'entrada':return 'Começou o turno';
   case 'saida':return 'Encerrou o turno'+(d.dur?' ('+d.dur+')':'');
   case 'chegada':return 'Confirmou a pessoa e o local por '+(d.metodo||'');
@@ -439,6 +455,42 @@ let BEMV=false;
 const turnoAtivo=()=>{const t=S.set.sess;return t&&!t.fim&&Date.now()-t.ini<16*36e5?t:null};
 function precisaBV(){if(!S.set.termos||!S.people.length)return false;if(turnoAtivo())return false;const t=S.set.sess,l=S.set.lastUse||0;if(t&&t.fim)return true;return !l||dkey(l)!==today()||Date.now()-l>2*36e5}
 const durTxt=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+
+// ===== Backup: a pessoa escolhe onde guardar (Drive, e-mail, WhatsApp, pasta) =====
+function idsMidia(){const out=new Set();(function w(v){if(!v)return;if(typeof v==='string'){if(/^[fa][0-9a-z]{9,16}$/.test(v))out.add(v);return}if(Array.isArray(v)){v.forEach(w);return}if(typeof v==='object')Object.values(v).forEach(w)})(S);return [...out]}
+async function chaveSenha(pw,salt){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function gerarBackup(pw){
+ const files={};for(const id of idsMidia()){const v=await getPh(id);if(v)files[id]=v}
+ const z=await packZ({S,files});let o={k:'acolhida-backup',v:1,ts:Date.now(),pessoas:S.people.length};
+ if(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await chaveSenha(pw,salt),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(z)));Object.assign(o,{enc:1,salt:u8b64(salt),iv:u8b64(iv),data:u8b64(ct)})}
+ else o.data=z;
+ return {o,nf:Object.keys(files).length};
+}
+async function lerBackup(o,pw){if(o.k!=='acolhida-backup')throw new Error('nao');let z=o.data;
+ if(o.enc){if(!pw)throw new Error('senha');const key=await chaveSenha(pw,b64u8(o.salt));z=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(o.iv)},key,b64u8(o.data)))}
+ return unpackZ(z)}
+function backupSheet(){const lb=S.set.lastBackup;
+ sheet('Fazer backup',`<p style="margin-top:0">O backup é um arquivo com tudo deste celular: pessoas, remédios, rotinas, registros, <b>fotos e áudios</b>. <b>Você escolhe onde guardar</b>: Google Drive, e-mail, WhatsApp ou uma pasta.</p>${lb?`<p class="mut" style="margin:0">Último backup: ${dbr(lb)} às ${hm(lb)}</p>`:''}<label>Senha do backup (recomendado)<input name="pw" type="password" autocomplete="new-password" placeholder="Crie uma senha que você não vai esquecer"></label><label>Repita a senha<input name="pw2" type="password" autocomplete="new-password"></label><p class="mut" style="margin:0;font-size:.88rem">Com senha, ninguém consegue abrir o arquivo sem ela, nem quem achar no Drive ou no e-mail. <b>Sem a senha não dá para recuperar</b>, então anote num lugar seguro.</p>`,async o=>{
+  if(o.pw!==o.pw2){toast('As senhas não são iguais');return false}
+  if(!o.pw&&!confirm('Fazer o backup SEM senha? Quem tiver o arquivo vai conseguir ver os dados.'))return false;
+  const {o:b,nf}=await gerarBackup(o.pw||'');const d=new Date(),nome=`Acolhida backup ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}h${pad(d.getMinutes())}.json`;
+  const file=new File([JSON.stringify(b)],nome,{type:'application/json'});
+  S.set.lastBackup=Date.now();save();
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Backup da Acolhida'});toast('Backup pronto ('+nf+' fotos/áudios)');return}}catch(e){if(e&&e.name==='AbortError'){toast('Envio cancelado. Use "Baixar arquivo" se preferir.');}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Arquivo de backup baixado ('+nf+' fotos/áudios)');
+ });$('dform').querySelector('[type=submit]').textContent='Gerar e escolher onde salvar';
+}
+function restoreSheet(){
+ sheet('Restaurar backup',`<p style="margin-top:0">Escolha o arquivo de backup da Acolhida (pode estar no Drive, no e-mail, no WhatsApp ou numa pasta).</p><label>Arquivo de backup<input name="arq" type="file" accept=".json,application/json"></label><label>Senha do backup (se tiver)<input name="pw" type="password" autocomplete="current-password"></label><div class="alert" style="margin:0">Atenção: restaurar <b>substitui</b> os dados deste celular pelos do backup.</div><details><summary class="mut">Tenho um backup antigo em texto</summary><label>Cole o texto<textarea name="b" rows="4"></textarea></label></details>`,async o=>{
+  let d;try{
+   if(o.arq&&o.arq.size){const j=JSON.parse(await o.arq.text());if(j.k==='acolhida-backup'){const r=await lerBackup(j,o.pw);d=r.S;for(const [k,v] of Object.entries(r.files||{}))await putPh(k,v)}else if(Array.isArray(j.people))d=j;else throw 0}
+   else if(String(o.b||'').trim()){d=JSON.parse(o.b)}else{toast('Escolha o arquivo de backup');return false}
+   if(!d||!Array.isArray(d.people))throw 0;
+  }catch(e){toast(e&&e.message==='senha'?'Esse backup tem senha. Digite a senha.':e&&e.name==='OperationError'?'Senha errada':'Arquivo de backup inválido');return false}
+  if(!confirm('Substituir os dados deste celular pelo backup? ('+d.people.length+' pessoa(s))'))return false;
+  S=Object.assign(blank(),d);S.set=Object.assign(blank().set,d.set||{});save();applyLook();BEMV=!!S.people.length;toast('Backup restaurado');
+ });$('dform').querySelector('[type=submit]').textContent='Restaurar';
+}
 function bemVindoView(){
  const t=S.set.sess,ta=turnoAtivo(),u=t&&t.fim?`<p class="mut" style="margin:4px 0 0">Último turno encerrado às ${hm(t.fim)}${t.by?' por '+esc(t.by):''}.</p>`:'';
  const card=x=>{const ag=agenda(x),atr=ag.filter(a=>a.st==='atrasado'||a.st==='agora').length,pp=x.papel==='familiar'?['Familiar','var(--soft)','var(--pri)']:x.papel==='usuario'?['Cuidador(a)','var(--soft)','var(--pri)']:['Administração','var(--pri)','#fff'],emt=ta&&ta.pid===x.id;
@@ -446,6 +498,7 @@ function bemVindoView(){
  return `<div class="wrap" style="text-align:center;padding-top:22px"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária" style="margin:0 auto 6px"></div><div class="logoh" aria-hidden="true" style="margin:0 auto 6px"></div><h1 style="margin:10px 0 2px">Olá${S.set.by?', '+esc(S.set.by.split(' ')[0]):''}! Bem-vindo à Acolhida</h1><p class="mut" style="margin:0">Toque na foto de quem você vai cuidar ou acompanhar.</p>${u}</div>
  <div class="wrap"><section class="blk"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));justify-content:center;gap:12px">${S.people.map(card).join('')}</div>
  <div class="row" style="margin-top:14px;justify-content:center"><button class="btn lt" data-act="addPerson">+ Adicionar pessoa</button><button class="btn lt" data-act="colar">Recebi um convite</button></div></section>
+ ${ED()&&S.logs.length&&(!S.set.lastBackup||Date.now()-S.set.lastBackup>7*864e5)?`<section class="blk card" style="border-left:5px solid var(--pri)"><b>💾 ${S.set.lastBackup?'Faz mais de 7 dias do último backup':'Você ainda não fez backup'}</b><p class="mut" style="margin:4px 0 8px">Se o celular quebrar ou for formatado, o backup recupera tudo.</p><button class="btn sm" data-act="backup">Fazer backup agora</button></section>`:''}
  <details class="blk card" style="border-left:5px solid var(--acc)" open><summary><b>Lembretes importantes</b></summary><ul style="margin:6px 0 0;padding-left:1.2rem;line-height:1.5">
  <li><b>Fotos de cuidado:</b> nunca mostre o rosto e cubra as partes íntimas. Fotografe só o necessário.</li>
  <li>O app ajuda na rotina, mas <b>não substitui</b> a equipe de saúde nem o seu olhar.</li>
@@ -471,7 +524,7 @@ function saidaSheet(){const t=turnoAtivo();
 function termosView(){return `<div class="hero"><div class="wrap"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"></div><div class="logoh" aria-hidden="true"></div><h1>Antes de começar</h1><p>Leia com atenção. Leva um minuto.</p></div></div><div class="wrap"><section class="blk card"><ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:10px">${AVISOS.map(a=>`<li>${a}</li>`).join('')}</ul></section><label class="card row" style="cursor:pointer;margin-bottom:14px"><input type="checkbox" id="aceito" style="width:1.6rem;height:1.6rem;flex:none"> <b>Li e entendi. Sei que a Acolhida é um apoio e que os cuidados são responsabilidade de quem cuida.</b></label><button class="btn" data-act="aceitar" style="width:100%;min-height:3.6rem;font-size:1.15rem">Começar</button><p class="mut" style="text-align:center;margin-top:18px">Acolhida · by Giovani Alves (Gigio Alves)</p></div>`}
 V.hoje=()=>{
  const p=P();
- if(!p)return `<div class="hero"><div class="wrap"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"></div><div class="logoh" aria-hidden="true"></div><h1>Bem-vindo à Acolhida</h1><p>A agenda e o diário de quem cuida de idosos, pessoas acamadas e pessoas com deficiência.</p><div class="row" style="margin-top:14px"><button class="btn wh" data-act="novaPessoa">Cadastrar ${TERMO().um}</button><button class="btn wh" data-act="colar">Recebi um convite</button><button class="btn acc" data-act="exemplo">Ver com exemplo</button></div></div></div>
+ if(!p)return `<div class="hero"><div class="wrap"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"></div><div class="logoh" aria-hidden="true"></div><h1>Bem-vindo à Acolhida</h1><p>A agenda e o diário de quem cuida de idosos, pessoas acamadas e pessoas com deficiência.</p><div class="row" style="margin-top:14px"><button class="btn wh" data-act="novaPessoa">Cadastrar ${TERMO().um}</button><button class="btn wh" data-act="colar">Recebi um convite</button><button class="btn acc" data-act="exemplo">Ver com exemplo</button><button class="btn lt" data-act="restore">Restaurar backup</button></div></div></div>
  <div class="wrap"><section class="blk card"><h3>Escolha o tamanho da letra</h3><div class="seg" style="margin-top:10px">${FS.map(([v,n])=>`<button class="${getLook().fs===v?'on':''}" data-act="setfs" data-id="${v}" style="font-size:${v}px">${n}</button>`).join('')}</div><h3 style="margin-top:14px">Cores</h3><div class="seg" style="margin-top:10px">${TEMAS.slice(0,3).map(([k,n])=>`<button class="${getLook().tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>
  <div class="card"><h3>O que dá para fazer</h3><ul><li>Agenda de remédios e rotinas com alarme: banho, virar, sentar, dieta e água por sonda ou pela boca.</li><li>Foto da posição depois de virar, da receita e da visita da EMAD.</li><li>Prontuário com tudo o que aconteceu, dia a dia.</li><li>Resumo para a família pelo WhatsApp.</li><li>Guia passo a passo dos cuidados, com vídeos.</li></ul><p class="mut" style="margin:0">Os dados ficam guardados só neste celular.</p></div></div>`;
  const lt=logsOf(p.id,today());let hero;const iv=+p.decubito||0;
@@ -487,17 +540,74 @@ V.hoje=()=>{
  return hero+`<div class="wrap">
  ${(()=>{const sa=saidaAberta(p);return sa?`<div class="alert" style="margin:0 0 14px">${esc(sa.dest||'Fora de casa')} desde ${dbr(sa.data)}. <button class="btn sm wh" data-act="voltou" data-id="${sa.id}">Registrar volta</button></div>`:''})()}
  <section class="blk card row" style="padding:10px 14px"><div class="sp"><span class="mut">Cuidando agora${qa?' (turno até '+qa.fim+')':''}</span><br><b style="font-size:1.15rem">${esc(S.set.by||(qa&&qa.quem)||'Toque para dizer quem é')}</b></div><button class="btn sm lt" data-act="quem">Trocar</button>${(()=>{const t=turnoAtivo();return t&&t.pid===p.id?`<button class="btn sm acc" data-act="saida">Registrar saída</button>`:`<button class="btn sm" data-act="entrada">Registrar entrada</button>`})()}</section>${(()=>{const t=turnoAtivo();return t&&t.pid===p.id?`<p class="mut so-cuid" style="margin:-6px 0 12px;font-size:.9rem">🟢 Em turno desde ${hm(t.ini)} (${durTxt(Date.now()-t.ini)})</p>`:''})()}
+ ${(()=>{const c=proxCons(p).filter(c=>c.data<=dkey(Date.now()+7*864e5))[0];return c?`<section class="blk card row" style="padding:10px 14px;border-left:5px solid var(--pri)"><div class="sp"><span class="mut">🩺 Próxima consulta${c.data===today()?' · HOJE':''}</span><br><b>${esc(c.esp||'Consulta')}${c.prof?' · '+esc(c.prof):''}</b><br><span class="mut">${dbr(c.data)}${c.hora?' às '+esc(c.hora):''}${c.local?' · '+esc(c.local):''}</span></div><button class="btn sm" data-act="prepCons" data-id="${c.id}">Preparar</button></section>`:''})()}
  ${(()=>{const se=semEvac(p);return se!=null&&se>=3?`<div class="alert" style="margin:0 0 14px">Sem evacuação registrada há ${se} dias. Avise a equipe de saúde.</div>`:''})()}
  ${ac.length?`<section class="blk card" style="border-color:var(--acc)"><b class="flag">Acabando:</b> ${ac.map(i=>esc(i.nome)+' ('+(+i.qtd||0)+' '+esc(i.un||'')+')').join(', ')} <button class="btn sm acc" data-act="compras" style="margin-top:8px">Lista de compras</button></section>`:''}
  <section class="blk"><div class="sec-h"><h2>Agenda de hoje</h2><span class="mut">${feitos} de ${ag.length} feitos</span></div>
  ${ag.length?`<div class="list">${prox.map(agRow).join('')}${ag.filter(a=>a.l).map(agRow).join('')}</div>`:`<div class="card empty"><p class="mut">Nada agendado ainda.</p><div class="row" style="justify-content:center"><button class="btn" data-act="addMed">+ Remédio</button><button class="btn" data-act="addRot">+ Rotina</button></div></div>`}</section>
- <section class="blk so-cuid"><h2 style="margin-bottom:10px">Registrar agora</h2><div class="qa">${QA.map(q=>`<button data-act="qa" data-id="${q.k}">${ic(q.k)}${q.n}</button>`).join('')}</div></section>
+ ${VISUAL(p)?rotinaVisual(p):''}<section class="blk so-cuid"><h2 style="margin-bottom:10px">Registrar agora</h2><div class="qa">${qaDe(p).map(q=>`<button data-act="qa" data-id="${q.k}">${ic(q.k)}${q.n}</button>`).join('')}</div></section>
  <section class="blk"><div class="sec-h"><h2>O que já aconteceu hoje</h2><button class="btn sm lt" data-act="plantao">Passagem de plantão</button></div>
  ${lt.length?`<div class="list">${lt.map(logRow).join('')}</div>`:`<div class="card empty mut">Nada registrado hoje ainda.</div>`}</section>
  <p class="mut" style="font-size:.88rem;text-align:center;margin:8px 0 0">A Acolhida ajuda a lembrar e anotar. Ela não substitui a atenção de quem cuida nem a orientação da equipe de saúde.</p></div>`;
 };
 const fmtMin=m=>m>=60?Math.floor(m/60)+'h'+pad(m%60):m+' min';
 function ringSvg(p){const r=44,c=2*Math.PI*r;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="10"/><circle class="v" cx="50" cy="50" r="${r}" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg>`}
+const RTEMO={banho:'🚿',posicao:'🛏️',sentar:'🪑',sonda_dieta:'🍼',sonda_agua:'💧',agua:'💧',refeicao:'🍽️',bucal:'🪥',fralda:'🧷',exercicio:'🤸',sinais:'❤️',acordar:'☀️',escola:'🏫',terapia:'🗣️',atividade:'🧩',descanso:'🛋️',dormir:'🌙',outro:'📋'};
+let RVF=false;
+const emoDe=a=>a.k==='med'?'💊':(a.o.emo||RTEMO[a.o.t]||'📋');
+function rotinaVisual(p){
+ const it=agenda(p).filter(a=>a.k==='rot'||p.tipo!=='crianca'&&a.k==='med'&&false);
+ if(!it.length)return `<section class="blk card"><h2 style="margin:0 0 6px">Rotina visual</h2><p class="mut" style="margin:0 0 8px">Cadastre as rotinas do dia (acordar, escola, refeição, terapia, dormir…) e escolha uma figura para cada cartão.</p><button class="btn so-admin" data-act="addRot">+ Rotina</button></section>`;
+ const cur=it.find(a=>!a.l&&(a.st==='agora'||a.st==='atrasado'))||it.find(a=>!a.l),rest=cur?it.filter(a=>!a.l&&a!==cur&&a.min>=cur.min):[],nx=rest[0];
+ const id=a=>a.k+'|'+a.o.id+'|'+a.h;
+ const big=a=>`<div class="vcard"><div class="vemo">${emoDe(a)}</div><div class="vnome">${esc(a.nome)}</div><div class="mut">${a.h}${a.st==='atrasado'?' · atrasado':a.st==='agora'?' · agora':''}</div><div class="row so-cuid" style="justify-content:center;margin-top:10px"><button class="btn ok" data-act="feito" data-id="${id(a)}">Feito ✓</button><button class="btn lt" data-act="naofeito" data-id="${id(a)}">Adiar / não feito</button></div></div>`;
+ return `<section class="blk${RVF?' full':''}" id="rvis"><div class="sec-h"><h2>Rotina visual</h2><span class="row" style="gap:6px"><span class="mut">${it.filter(a=>a.l).length} de ${it.length}</span><button class="btn sm lt" data-act="rvFull">Tela cheia</button></span></div>
+ ${cur?`<div class="vgrid"><div><p class="vlbl">AGORA</p>${big(cur)}</div>${nx?`<div><p class="vlbl">DEPOIS</p><div class="vcard vsm"><div class="vemo">${emoDe(nx)}</div><div class="vnome">${esc(nx.nome)}</div><div class="mut">${nx.h}</div></div></div>`:''}</div>`:`<div class="card" style="text-align:center;padding:18px"><div style="font-size:3rem">🎉</div><b>Tudo feito por hoje!</b></div>`}
+ <div class="vstrip">${it.map(a=>`<span class="vmini ${a.l?(a.st==='feito'||a.st==='dado'?'ok':'no'):a===cur?'cur':''}" title="${esc(a.nome)} ${a.h}"><span>${emoDe(a)}</span><small>${a.h}</small>${a.l?`<b>${a.st==='feito'||a.st==='dado'?'✓':'–'}</b>`:''}</span>`).join('')}</div>
+ <button type="button" class="btn lt" data-act="rvFull" id="rvClose" style="display:none;margin:14px auto 0">Fechar tela cheia</button></section>`;
+}
+
+// ===== Consultas, profissionais e Preparar consulta =====
+const ESPS=['Clínico geral','Geriatra','Pediatra','Neurologista','Psiquiatra','Psicólogo(a)','Fonoaudiólogo(a)','Terapeuta ocupacional','Fisioterapeuta','Nutricionista','Psicopedagogo(a)','Cardiologista','Dentista','Enfermagem / EMAD','Reunião escolar','Outro'];
+const CST={agendado:['Agendado',''],confirmado:['Confirmado','ok'],realizado:['Realizado','ok'],cancelado:['Cancelado','no'],reagendado:['Reagendado','late'],faltou:['Não compareceu','no']};
+const consDe=pid=>S.cons.filter(c=>c.pid===pid).sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+const proxCons=p=>consDe(p.id).filter(c=>(c.st==='agendado'||c.st==='confirmado'||c.st==='reagendado')&&c.data>=today());
+function consRow(c){const [sn,sc]=CST[c.st]||CST.agendado,ab=c.st==='agendado'||c.st==='confirmado'||c.st==='reagendado';
+ return `<div class="item"><div class="t" style="min-width:3.6rem">${dbr(c.data)}<br>${esc(c.hora||'')}</div><div class="d"><b>${esc(c.esp||'Consulta')}${c.prof?' · '+esc(c.prof):''}</b> <span class="tag ${sc}">${sn}</span><br><span class="mut">${esc([c.local,c.end].filter(Boolean).join(' · '))}${c.tel?' · ☎ '+esc(c.tel):''}${c.quem?' · leva: '+esc(c.quem):''}</span>${c.obs?'<br>'+esc(c.obs):''}${c.perg&&c.perg.length?`<br><span class="mut">❓ ${c.perg.length} dúvida(s) preparada(s)</span>`:''}
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-act="prepCons" data-id="${c.id}">Preparar consulta</button>${ab?`<button class="btn sm ok so-cuid" data-act="stCons" data-id="${c.id}|realizado">Foi realizada</button>${c.st!=='confirmado'?`<button class="btn sm lt so-cuid" data-act="stCons" data-id="${c.id}|confirmado">Confirmar</button>`:''}<button class="btn sm lt so-cuid" data-act="stCons" data-id="${c.id}|faltou">Não foi</button><button class="btn sm lt so-admin" data-act="stCons" data-id="${c.id}|cancelado">Cancelar</button>`:''}<button class="btn sm lt so-admin" data-act="editCons" data-id="${c.id}">Editar / reagendar</button></div></div></div>`}
+function consView(p){const cs=consDe(p.id),fut=cs.filter(c=>c.data>=today()),pas=cs.filter(c=>c.data<today()).reverse(),pf=S.profs.filter(x=>x.pid===p.id);
+ return `<div class="sec-h"><span class="mut">Consultas, terapias, retornos e reuniões</span><button class="btn" data-act="addCons">+ Consulta</button></div>
+ ${fut.length?`<div class="list">${fut.map(consRow).join('')}</div>`:`<div class="card empty"><p class="mut">Nenhuma consulta marcada.</p></div>`}
+ ${pas.length?`<h3 style="margin:18px 0 8px">Anteriores</h3><div class="list">${pas.slice(0,15).map(consRow).join('')}</div>`:''}
+ <div class="sec-h" style="margin-top:20px"><h3 style="margin:0">Profissionais</h3><button class="btn sm" data-act="addProf">+ Profissional</button></div>
+ ${pf.length?`<div class="list">${pf.map(x=>`<div class="item"><div class="d"><b>${esc(x.nome)}</b> <span class="tag">${esc(x.esp||'')}</span><br><span class="mut">${esc([x.local,x.tel].filter(Boolean).join(' · '))}</span></div>${x.tel?`<a class="btn sm lt" href="tel:${esc(String(x.tel).replace(/[^0-9+]/g,''))}">Ligar</a>`:''}<button class="btn sm lt so-admin" data-act="editProf" data-id="${x.id}">Editar</button></div>`).join('')}</div>`:`<p class="mut">Cadastre médicos, terapeutas e outros profissionais que acompanham ${esc(curto(p.nome))}.</p>`}`}
+function profForm(x){const n=!x;x=x||{};
+ sheet(n?'Novo profissional':'Editar profissional',`<label>Nome<input name="nome" value="${esc(x.nome||'')}" required></label><label>Especialidade<select name="esp">${ESPS.map(e=>`<option ${x.esp===e?'selected':''}>${e}</option>`).join('')}</select></label><label>Local / clínica<input name="local" value="${esc(x.local||'')}"></label><label>Telefone<input name="tel" type="tel" value="${esc(x.tel||'')}"></label><label>Observação<input name="obs" value="${esc(x.obs||'')}"></label>`,o=>{if(!String(o.nome||'').trim()){toast('Informe o nome');return false}const q=n?{id:uid(),pid:P().id}:x;Object.assign(q,{nome:o.nome.trim(),esp:o.esp,local:o.local,tel:o.tel,obs:o.obs});if(n)S.profs.push(q)},n?'':`<button type="button" class="btn lt" data-act="delProf" data-id="${x.id}">Excluir</button>`)}
+function consForm(c){const n=!c;c=c||{data:today(),st:'agendado'};const pf=S.profs.filter(x=>x.pid===P().id);
+ sheet(n?'Nova consulta':'Editar consulta',`<label>Profissional<input name="prof" list="lprof" value="${esc(c.prof||'')}" placeholder="Nome do profissional"><datalist id="lprof">${pf.map(x=>`<option value="${esc(x.nome)}">${esc(x.esp||'')}</option>`).join('')}</datalist></label><label>Especialidade / tipo<select name="esp">${ESPS.map(e=>`<option ${c.esp===e?'selected':''}>${e}</option>`).join('')}</select></label><div class="g2"><label>Data<input type="date" name="data" value="${esc(c.data||'')}" required></label><label>Horário<input type="time" name="hora" value="${esc(c.hora||'')}"></label></div><label>Local<input name="local" value="${esc(c.local||'')}" placeholder="UBS, clínica, escola, em casa…"></label><label>Endereço<input name="end" value="${esc(c.end||'')}"></label><label>Telefone<input name="tel" type="tel" value="${esc(c.tel||'')}"></label><label>Quem leva / acompanha<input name="quem" value="${esc(c.quem||'')}"></label><label>Situação<select name="st">${Object.entries(CST).map(([k,[v]])=>`<option value="${k}" ${c.st===k?'selected':''}>${v}</option>`).join('')}</select></label><label>Observação<input name="obs" value="${esc(c.obs||'')}" placeholder="levar exames, ir em jejum…"></label>`,o=>{
+  if(!o.data){toast('Informe a data');return false}
+  const pr=S.profs.find(x=>x.pid===P().id&&x.nome===o.prof);
+  const q=n?{id:uid(),pid:P().id,perg:[]}:c;if(!n&&(o.data!==c.data||o.hora!==c.hora)&&o.st===c.st&&c.st!=='realizado')o.st='reagendado';
+  Object.assign(q,{prof:String(o.prof||'').trim(),esp:o.esp,data:o.data,hora:o.hora,local:o.local||(pr&&pr.local)||'',end:o.end,tel:o.tel||(pr&&pr.tel)||'',quem:o.quem,st:o.st,obs:o.obs});if(n)S.cons.push(q);
+ },n?'':`<button type="button" class="btn lt" data-act="delCons" data-id="${c.id}">Excluir</button>`)}
+function prepCons(id){const c=S.cons.find(x=>x.id===id);if(!c)return;const ro=OB();
+ sheet('Preparar consulta',`<p style="margin-top:0"><b>${esc(c.esp||'Consulta')}${c.prof?' · '+esc(c.prof):''}</b><br><span class="mut">${dbr(c.data)}${c.hora?' às '+esc(c.hora):''}${c.local?' · '+esc(c.local):''}</span></p><label>Dúvidas para perguntar (uma por linha)<textarea name="perg" rows="4" ${ro?'readonly':''} placeholder="Pode tomar o remédio junto com a dieta?&#10;O sono está normal?">${esc((c.perg||[]).join('\n'))}</textarea></label><label>Mudanças que a família percebeu<textarea name="mud" rows="3" ${ro?'readonly':''}>${esc(c.mud||'')}</textarea></label><label>O que quer mostrar ao profissional<textarea name="mostrar" rows="2" ${ro?'readonly':''}>${esc(c.mostrar||'')}</textarea></label><p class="mut" style="margin:0;font-size:.88rem">O resumo junta isso com a ficha, os remédios e os registros recentes. Não é prontuário nem diagnóstico.</p><button type="button" class="btn lt" data-act="relCons" style="width:100%">Abrir relatório completo (PDF)</button>`,o=>{
+  if(!ro)Object.assign(c,{perg:String(o.perg||'').split('\n').map(x=>x.trim()).filter(Boolean),mud:o.mud||'',mostrar:o.mostrar||''});
+  setTimeout(()=>textSheet('Resumo para a consulta',resumoCons(c)),60);
+ });$('dform').querySelector('[type=submit]').textContent=ro?'Ver resumo':'Salvar e gerar resumo'}
+function resumoCons(c){const p=S.people.find(x=>x.id===c.pid)||P(),k0=dkey(Date.now()-14*864e5),L=S.logs.filter(l=>l.pid===p.id&&!l.anulado&&dkey(l.t)>=k0).sort((a,b)=>b.t-a.t);
+ const meds=S.meds.filter(m=>m.pid===p.id&&medAtivo(m)),vit=L.filter(l=>l.tipo==='vitais').slice(0,3),oc=L.filter(l=>(l.tipo==='vitais'&&vitFlags(l.dados).length)||['situacao','pele'].includes(l.tipo)||(l.tipo==='med'&&l.dados.st&&l.dados.st!=='dado')).slice(0,8),cq=L.filter(l=>l.tipo==='conquista').slice(0,5),docs=S.docs.filter(d=>d.pid===p.id&&(d.data||'')>=k0);
+ const ln=[];ln.push('ACOLHIDA · Resumo para a consulta');ln.push(`${p.nome}${idade(p.nasc)?' · '+idade(p.nasc):''}${p.sangue?' · sangue '+p.sangue:''}`);ln.push(`${c.esp||'Consulta'}${c.prof?' · '+c.prof:''} · ${dbr(c.data)}${c.hora?' '+c.hora:''}`);ln.push('');
+ if(p.alerg)ln.push('⚠️ Alergias: '+p.alerg);if(p.cond)ln.push('Condições informadas: '+p.cond);if(p.com)ln.push('Comunicação: '+p.com);
+ if(c.perg&&c.perg.length){ln.push('','❓ DÚVIDAS');c.perg.forEach(q=>ln.push('• '+q))}
+ if(c.mud){ln.push('','👀 MUDANÇAS PERCEBIDAS PELA FAMÍLIA',c.mud)}
+ if(c.mostrar){ln.push('','📎 PARA MOSTRAR',c.mostrar)}
+ ln.push('','💊 REMÉDIOS CADASTRADOS (como está na receita)');meds.length?meds.forEach(m=>ln.push(`• ${m.nome} ${m.dose||''}${m.via?' · '+m.via:''} · ${m.horas.join(', ')}`)):ln.push('Nenhum cadastrado');
+ if(vit.length){ln.push('','❤️ ÚLTIMOS SINAIS VITAIS');vit.forEach(l=>ln.push(`• ${dbr(dkey(l.t))} ${hm(l.t)}: ${vitTxt(l.dados)}`))}
+ if(oc.length){ln.push('','📌 OCORRÊNCIAS (14 dias)');oc.forEach(l=>ln.push(`• ${dbr(dkey(l.t))} ${hm(l.t)} ${QN[l.tipo]||l.tipo}: ${resumo(l)}`))}
+ if(cq.length){ln.push('','⭐ CONQUISTAS');cq.forEach(l=>ln.push(`• ${dbr(dkey(l.t))}: ${resumo(l)}`))}
+ if(docs.length){ln.push('','🩺 ÁREA MÉDICA (14 dias)');docs.slice(0,6).forEach(d=>ln.push(`• ${dbr(d.data)} ${d.tipo||''}`))}
+ ln.push('','Organizado pela família no app Acolhida. Não é prontuário médico nem diagnóstico.');return ln.join('\n')}
 function agRow(a){
  const cls={dado:'ok',feito:'ok',recusado:'no',esquecido:'no','não feito':'no',atrasado:'late',agora:'late'}[a.st]||'';
  const id=a.k+'|'+a.o.id+'|'+a.h;
@@ -514,7 +624,7 @@ let atab='rem';
 const USOS={'':'Não descontar sozinho',fralda:'A cada troca de fralda',higiene:'A cada higiene',banho:'A cada banho',sonda:'A cada dieta por sonda'};
 V.agenda=()=>{
  const p=P();if(!p)return V.hoje();
- const seg=`<div class="seg" style="margin-bottom:14px">${[['rem','Remédios'],['rot','Rotinas'],['dieta','Dietas'],['est','Estoque'],['tur','Turnos']].map(([k,n])=>`<button class="${atab===k?'on':''}" data-act="atab" data-id="${k}">${n}</button>`).join('')}</div>`;
+ const seg=`<div class="seg" style="margin-bottom:14px">${[['rem','Remédios'],['rot','Rotinas'],['cons','Consultas'],['dieta','Dietas'],['est','Estoque'],['tur','Turnos']].map(([k,n])=>`<button class="${atab===k?'on':''}" data-act="atab" data-id="${k}">${n}</button>`).join('')}</div>`;
  let b='';
  if(atab==='rem'){
   const ms=S.meds.filter(m=>m.pid===p.id);
@@ -523,13 +633,14 @@ V.agenda=()=>{
   <div class="card" style="margin-top:16px"><h3>Regras do cuidador</h3><ul style="margin-bottom:0"><li>Siga sempre a receita e o plano da equipe de saúde. O cuidador não prescreve, não muda dose e não suspende remédio.</li><li>Esqueceu uma dose? Não dê dobrado: registre e pergunte à equipe.</li><li>Recusou ou notou reação diferente: registre e avise.</li><li>O alarme ajuda, mas não garante: confira sempre a agenda.</li></ul></div>`;
  }else if(atab==='rot'){
   const rs=S.rot.filter(r=>r.pid===p.id);
-  b=`<div class="sec-h"><span class="mut">Banho, virar, sentar, dieta, água</span><button class="btn" data-act="addRot">+ Rotina</button></div>
-  ${rs.length?`<div class="list">${rs.map(r=>`<div class="item">${ic(RT[r.t][1])}<div class="d"><b>${esc(r.nome||RT[r.t][0])}</b><br><span class="mut">${r.horas.join(' · ')} · som ${SONS[r.som||'sino']}${r.foto?' · pede foto':''}${r.quem?' · '+esc(r.quem):''}</span>${r.obs?'<br>'+esc(r.obs):''}</div><button class="btn sm lt" data-act="editRot" data-id="${r.id}">Editar</button></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Monte a rotina do dia.</p><button class="btn lt" data-act="rotPadrao">Criar rotina sugerida</button></div>`}`;
+  b=`<div class="sec-h"><span class="mut">${VISUAL(p)?'Acordar, escola, refeição, terapia, dormir':'Banho, virar, sentar, dieta, água'}</span><button class="btn" data-act="addRot">+ Rotina</button></div>
+  ${rs.length?`<div class="list">${rs.map(r=>`<div class="item">${r.emo?`<span style="font-size:2rem;width:40px;text-align:center">${r.emo}</span>`:ic(RT[r.t][1])}<div class="d"><b>${esc(r.nome||RT[r.t][0])}</b><br><span class="mut">${r.horas.join(' · ')} · som ${SONS[r.som||'sino']}${r.foto?' · pede foto':''}${r.quem?' · '+esc(r.quem):''}</span>${r.obs?'<br>'+esc(r.obs):''}</div><button class="btn sm lt" data-act="editRot" data-id="${r.id}">Editar</button></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Monte a rotina do dia.</p><button class="btn lt" data-act="rotPadrao">Criar rotina sugerida</button></div>`}`;
  }else if(atab==='dieta'){
   const ds=dietasDe(p),se=semEvac(p);
   b=`<div class="sec-h"><span class="mut">Enteral, caseira, suplementos</span><button class="btn" data-act="addDieta">+ Dieta</button></div>
   ${ds.length?`<div class="list">${ds.map(x=>`<div class="item${x.ativa===false?' done':''}">${pic(x.fotos,64)}<div class="d"><b>${esc(x.nome)}</b> ${x.ativa===false?'<span class="tag">fora de uso</span>':''}<br><span class="mut">${esc(x.tipo)}${x.marca?' · '+esc(x.marca):''}${x.porcao?' · '+esc(x.porcao):''}${x.orient?' · orientado por '+esc(x.orient):''}</span>${x.obs?'<br>'+esc(x.obs):''}</div><button class="btn sm lt" data-act="editDieta" data-id="${x.id}">Editar</button></div>`).join('')}</div>`:`<div class="card empty mut">Cadastre as dietas e suplementos usados. Depois, ao registrar cada refeição, escolha qual foi.</div>`}
   <section class="blk card" style="margin-top:16px"><h3 style="margin-bottom:6px">Intestino × dieta (últimos 30 dias)</h3>${se!=null&&se>=3?`<div class="alert" style="margin:0 0 8px">Sem evacuação registrada há ${se} dias. Avise a equipe de saúde.</div>`:''}${dietIndexHtml(p,30)}</section>`;
+ }else if(atab==='cons'){b=consView(p);
  }else if(atab==='est'){
   const es=S.est.filter(i=>i.pid===p.id),ac=acabando(p);
   b=`<div class="sec-h"><span class="mut">Fraldas, luvas, dieta e materiais</span><button class="btn" data-act="addEst">+ Item</button></div>
@@ -655,7 +766,7 @@ V.pront=()=>{
  if(ptab==='diario'){
   const day=logsOf(p.id,vday,true).filter(l=>filt==='todos'||l.tipo===filt);
   body=`<div class="row" style="margin-bottom:10px"><input type="date" id="vday" value="${vday}" class="fld" style="width:auto"><span class="sp"></span><button class="btn sm" data-act="plantao">Passagem de plantão</button></div>
-  <div class="filters">${['todos','med','rot','decubito','agua','refeicao','elim','higiene','vitais','humor','nota'].map(k=>`<button class="${filt===k?'on':''}" data-act="filt" data-id="${k}">${k==='todos'?'Todos':QN[k]}</button>`).join('')}</div>
+  <div class="filters">${['todos','med','rot','decubito','agua','refeicao','elim','higiene','vitais','humor','sono','situacao','conquista','nota'].map(k=>`<button class="${filt===k?'on':''}" data-act="filt" data-id="${k}">${k==='todos'?'Todos':QN[k]}</button>`).join('')}</div>
   ${day.length?`<div class="list">${day.map(logRow).join('')}</div>`:`<div class="card empty mut">Nenhum registro em ${dbr(vday)}.</div>`}`;
  }else if(ptab==='livro'){
   const r=livro(p,lper),dd=r.dias,k=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`,mx=Math.max(1,...r.ref.map(x=>x[1]));
@@ -773,9 +884,9 @@ function aparencia(todos){
 }
 function cfg(){return sobre()+`<section class="blk card"><h3 style="margin-bottom:8px">Ajustes</h3><p class="mut" style="margin:0 0 6px">Como chamar quem você cuida</p><div class="seg" style="margin-bottom:12px">${[['assistida','Pessoa assistida'],['cliente','Cliente']].map(([k,n])=>`<button class="${(S.set.termo||'assistida')===k?'on':''}" data-act="termo" data-id="${k}">${n}</button>`).join('')}</div>
  <label style="display:flex;flex-direction:column;gap:4px;font-weight:700;margin-bottom:10px">Quem está cuidando agora (aparece nos registros)<input id="byname" class="fld" value="${esc(S.set.by||'')}"></label>
- <div class="row"><button class="btn sm lt" data-act="testsom" data-id="sino">Testar alarme</button><button class="btn sm lt" data-act="backup">Copiar backup</button><button class="btn sm lt" data-act="restore">Restaurar backup</button></div>
+ <div class="row"><button class="btn sm lt" data-act="testsom" data-id="sino">Testar alarme</button><button class="btn sm lt" data-act="backup">Fazer backup</button><button class="btn sm lt" data-act="restore">Restaurar backup</button></div>
  <h3 style="margin:16px 0 6px">Instalar no celular</h3><p style="margin:0"><b>Android (Chrome):</b> menu ⋮ e "Adicionar à tela inicial".<br><b>iPhone (Safari):</b> Compartilhar e "Adicionar à Tela de Início".</p>
- <p class="mut" style="font-size:.88rem">Versão de teste: os dados e as fotos ficam só neste aparelho e neste navegador; nada vai para a internet. Na versão final, cada celular da família terá sua cópia e a sincronização vai trancada com a chave da família. O backup copia os textos (as fotos não entram). Os alarmes tocam com a Acolhida aberta na tela.</p></section>`}
+ <p class="mut" style="font-size:.88rem">Versão de teste: os dados e as fotos ficam só neste aparelho e neste navegador; nada vai para a internet. Na versão final, cada celular da família terá sua cópia e a sincronização vai trancada com a chave da família. O backup é um arquivo com tudo, inclusive fotos e áudios, que você guarda onde quiser (Drive, e-mail, WhatsApp) e pode proteger com senha. Os alarmes tocam com a Acolhida aberta na tela.</p></section>`}
 
 /* ---------- formulários ---------- */
 let onSub=null;
@@ -793,7 +904,7 @@ function personForm(p){
  const inp=(k,l,ph='')=>`<label>${l}<input name="${k}" value="${esc(p[k]||'')}" placeholder="${ph}"></label>`;
  sheet(n?'Nova '+(S.set.termo==='cliente'?'ficha de cliente':'pessoa assistida'):'Editar ficha',`<div class="photo" style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="pfAv">${av(p,120)}</span><b>Foto de identificação (3x4)</b><span class="mut" style="font-size:.85rem;font-weight:600">Só para reconhecer a pessoa e evitar trocas. Use com autorização da família. Fica só nos celulares de quem cuida.</span><div id="pfCrop" hidden style="width:min(100%,270px)"><div id="pfFrame" style="position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:12px;background:#000;touch-action:none;cursor:grab"><img id="pfImg" alt="Ajuste o recorte" style="position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none"><div style="position:absolute;inset:0;border:2px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none;box-shadow:inset 0 0 0 9999px rgba(0,0,0,0)"></div></div><label style="margin-top:8px">Zoom<input type="range" id="pfZoom" min="1" max="4" step="0.01" value="1" style="min-height:44px;padding:0"></label><span class="mut" style="font-size:.82rem;font-weight:600">Arraste a foto com o dedo para enquadrar o rosto.</span><div class="row" style="justify-content:center;margin-top:6px"><button type="button" class="btn ok" data-act="pfCropOk">Usar este recorte</button><button type="button" class="btn lt" data-act="pfCropNo">Cancelar</button></div></div><div class="row" id="pfBtns" style="justify-content:center"><button type="button" class="btn sm" data-act="pfFoto">Tirar foto</button><button type="button" class="btn sm lt" data-act="pfGal">Escolher da galeria</button></div><input type="file" id="pfIn" accept="image/*" capture="environment" hidden><input type="file" id="pfGalIn" accept="image/*" hidden><input type="hidden" name="fotoMini" value="${esc(p.fotoMini||'')}"></div>${inp('nome','Nome completo')}
  <label>Endereço da casa<input name="end" value="${esc(p.end||'')}" placeholder="Rua, número, bairro, cidade"></label><div class="row"><button type="button" class="btn sm lt" data-act="pfGeo">Usar a localização atual (estou na casa)</button><span id="pfGeoT" class="mut" style="font-size:.85rem">${p.geo?'Localização salva ✓':''}</span></div><input type="hidden" name="geo" value="${esc(p.geo?JSON.stringify(p.geo):'')}">
- <label>Tipo<select name="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${p.tipo===k?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Tipo de acompanhamento<select name="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${p.tipo===k?'selected':''}>${v}</option>`).join('')}</select></label><p class="mut" style="margin:-4px 0 0;font-size:.85rem">O app mostra os registros que fazem sentido para cada tipo. Criança e autismo ganham a rotina visual com cartões.</p><label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="visual" value="1" ${p.visual==='1'?'checked':''}> Usar rotina visual com cartões também para outros tipos</label>
  <label>Data de nascimento<input type="date" name="nasc" value="${esc(p.nasc||'')}"></label>
  <div class="g2"><label>Tipo sanguíneo<select name="sangue">${['','A+','A-','B+','B-','AB+','AB-','O+','O-','Não sei'].map(o=>`<option ${p.sangue===o?'selected':''}>${o}</option>`).join('')}</select></label><label>Alergias<input name="alerg" value="${esc(p.alerg||'')}" placeholder="remédios, alimentos, látex…"></label></div>
  ${inp('cond','Condições de saúde / diagnósticos','Alzheimer, AVC, autismo, paralisia cerebral…')}
@@ -804,7 +915,7 @@ function personForm(p){
  <b>Contatos de emergência</b>${[0,1,2].map(i=>`<div class="g2"><input name="cn${i}" placeholder="Nome / relação" value="${esc((c[i]||{}).n||'')}"><input name="ct${i}" type="tel" placeholder="Telefone" value="${esc((c[i]||{}).t||'')}"></div>`).join('')}`,o=>{
   if(!String(o.nome||'').trim()){toast('Informe o nome');return false}
   const q=n?{id:uid()}:p;
-  Object.assign(q,{sangue:o.sangue||'',fotoMini:o.fotoMini||'',end:String(o.end||'').trim(),geo:o.geo?JSON.parse(o.geo):null,nome:o.nome.trim(),tipo:o.tipo,nasc:o.nasc,cond:o.cond,alerg:o.alerg,mob:o.mob,disp:o.disp,com:o.com,acalma:o.acalma,dieta:o.dieta,plano:o.plano,medico:o.medico,decubito:+o.decubito,metaAgua:+o.metaAgua||0,som:o.som,fotoPos:!!o.fotoPos,cont:[0,1,2].map(i=>({n:o['cn'+i],t:o['ct'+i]}))});
+  Object.assign(q,{sangue:o.sangue||'',fotoMini:o.fotoMini||'',end:String(o.end||'').trim(),geo:o.geo?JSON.parse(o.geo):null,nome:o.nome.trim(),tipo:o.tipo,nasc:o.nasc,cond:o.cond,alerg:o.alerg,mob:o.mob,disp:o.disp,com:o.com,acalma:o.acalma,dieta:o.dieta,plano:o.plano,medico:o.medico,decubito:+o.decubito,metaAgua:+o.metaAgua||0,som:o.som,fotoPos:!!o.fotoPos,visual:o.visual||'',cont:[0,1,2].map(i=>({n:o['cn'+i],t:o['ct'+i]}))});
   if(n){q.papel='admin';S.people.push(q);S.cur=q.id}
  });
  if(n){const f=$('dform');f.tipo.onchange=()=>{if(f.tipo.value==='acamado'&&f.decubito.value==='0'){f.decubito.value='120';f.fotoPos.checked=true}}}
@@ -818,9 +929,9 @@ function medForm(m){
 }
 function rotForm(r){
  const n=!r;r=r||{t:'banho',horas:[],som:'sino'};
- sheet(n?'Nova rotina':'Editar rotina',`<label>Tipo<select name="t">${Object.entries(RT).map(([k,v])=>`<option value="${k}" ${r.t===k?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>Nome (opcional)<input name="nome" value="${esc(r.nome||'')}" placeholder="ex.: Banho de chuveiro com cadeira"></label><label>Horários<input name="horas" value="${r.horas.join(', ')}" placeholder="07:00, 19:00"></label><label>Quantidade em ml (água ou dieta)<input name="ml" type="number" inputmode="numeric" value="${esc(r.ml||'')}"></label><label>Observação<input name="obs" value="${esc(r.obs||'')}" placeholder="cabeceira elevada, usar cadeira de banho…"></label>${somSel(r.som)}<label>Passo a passo desta rotina<select name="guia"><option value="">Nenhum</option>${guiasOpts(r.guia)}</select></label><div class="opts"><label><input type="checkbox" name="foto" value="1" ${r.foto?'checked':''}>Pedir foto quando fizer</label></div>`,o=>{
+ sheet(n?'Nova rotina':'Editar rotina',`<label>Tipo<select name="t">${Object.entries(RT).map(([k,v])=>`<option value="${k}" ${r.t===k?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>Nome (opcional)<input name="nome" value="${esc(r.nome||'')}" placeholder="ex.: Banho de chuveiro com cadeira"></label><b>Figura do cartão (rotina visual)</b><div class="opts" style="gap:4px">${['',...EMOS].map(e=>`<label style="min-width:2.8rem;justify-content:center;font-size:1.4rem;padding:4px"><input type="radio" name="emo" value="${e}" ${(r.emo||'')===e?'checked':''}>${e||'<small style="font-size:.8rem">nenhuma</small>'}</label>`).join('')}</div><label>Horários<input name="horas" value="${r.horas.join(', ')}" placeholder="07:00, 19:00"></label><label>Quantidade em ml (água ou dieta)<input name="ml" type="number" inputmode="numeric" value="${esc(r.ml||'')}"></label><label>Observação<input name="obs" value="${esc(r.obs||'')}" placeholder="cabeceira elevada, usar cadeira de banho…"></label>${somSel(r.som)}<label>Passo a passo desta rotina<select name="guia"><option value="">Nenhum</option>${guiasOpts(r.guia)}</select></label><div class="opts"><label><input type="checkbox" name="foto" value="1" ${r.foto?'checked':''}>Pedir foto quando fizer</label></div>`,o=>{
   const h=parseHoras(o.horas);if(!h.length){toast('Informe os horários');return false}
-  const q=n?{id:uid(),pid:P().id}:r;Object.assign(q,{t:o.t,nome:String(o.nome||'').trim(),horas:h,ml:+o.ml||0,obs:o.obs,som:o.som,foto:!!o.foto,guia:o.guia||''});if(n)S.rot.push(q);
+  const q=n?{id:uid(),pid:P().id}:r;Object.assign(q,{t:o.t,nome:String(o.nome||'').trim(),horas:h,ml:+o.ml||0,obs:o.obs,som:o.som,foto:!!o.foto,guia:o.guia||'',emo:o.emo||''});if(n)S.rot.push(q);
  },n?'':`<button type="button" class="btn lt" data-act="delRot" data-id="${r.id}">Excluir</button>`);
 }
 function estForm(it){
@@ -861,7 +972,7 @@ const ofPid=(arr,pid)=>arr.filter(x=>x.pid===pid);
 function convite(){sheet('Convidar quem?',`<button type="button" class="btn" data-act="convCuid" style="min-height:4.2rem;flex-direction:column;width:100%">Cuidador(a)<small style="font-weight:700;opacity:.85">registra remédios, rotinas, fotos e plantão</small></button><button type="button" class="btn lt" data-act="convFam" style="min-height:4.2rem;flex-direction:column;width:100%;margin-top:10px">Familiar<small style="font-weight:700;opacity:.85">só acompanha: vê avisos, consumo e rotinas, não muda nada</small></button><p class="mut" style="margin:8px 0 0;font-size:.85rem">As regras (remédios, horários, rotinas) só a administração muda.</p>`,null);const f=$('dform');f.querySelector('[type=submit]').hidden=true}
 async function conviteGera(papel){closeSheet();
  const p=P(),de=S.set.by||S.fam.admin.n||'',fm=await fotoPequena(p.fotoMini);
- const o={k:'conv',v:2,ts:Date.now(),de,papel,pessoa:Object.assign({},p,{papel:undefined,adminNome:undefined,fotoMini:fm||undefined}),meds:ofPid(S.meds,p.id).map(m=>({...m,fotos:[],cons:[]})),rot:ofPid(S.rot,p.id),passos:ofPid(S.passos,p.id),est:ofPid(S.est,p.id).map(i=>({...i,cons:[]})),tur:ofPid(S.tur,p.id),fam:S.fam,logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-7*864e5).map(l=>({...l,fotos:[]}))};
+ const o={k:'conv',v:2,ts:Date.now(),de,papel,pessoa:Object.assign({},p,{papel:undefined,adminNome:undefined,fotoMini:fm||undefined}),meds:ofPid(S.meds,p.id).map(m=>({...m,fotos:[],cons:[]})),rot:ofPid(S.rot,p.id),passos:ofPid(S.passos,p.id),est:ofPid(S.est,p.id).map(i=>({...i,cons:[]})),tur:ofPid(S.tur,p.id),cons:ofPid(S.cons,p.id),profs:ofPid(S.profs,p.id),fam:S.fam,logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-7*864e5).map(l=>({...l,fotos:[]}))};
  textSheet(papel==='familiar'?'Convite para familiar':'Convite para cuidador(a)',`Olá! ${papel==='familiar'?'Você foi convidado(a) para acompanhar':'Você foi convidado(a) para registrar'} os cuidados de ${p.nome} no app Acolhida${papel==='familiar'?' (só acompanhamento, sem mudar nada)':''}.\n\nToque no link para entrar:\n${LINK}#c=${await packZ(o)}\n\nDepois, adicione o app à tela inicial do celular.\nGuarde esta mensagem: se trocar de celular ou reinstalar o app, é só tocar no link de novo.\nSe o link não abrir, abra a Acolhida, toque em "Recebi um convite" e cole esta mensagem inteira.`);
 }
 function enviarReg(){
@@ -883,7 +994,7 @@ function importar(d){{
   if(ex){const papel=ex.papel,an=ex.adminNome,fm=ex.fotoMini;Object.assign(ex,d.pessoa,{fotoMini:d.pessoa.fotoMini||fm,papel,adminNome:(papel==='usuario'||papel==='familiar')?d.de:an})}
   else S.people.push(Object.assign({},d.pessoa,{papel:d.papel==='familiar'?'familiar':'usuario',adminNome:d.de}));
   const keepEst=ofPid(S.est,pid);
-  if(!ex||ex.papel==='usuario'||ex.papel==='familiar'){['meds','rot','passos','tur'].forEach(k=>{S[k]=S[k].filter(x=>x.pid!==pid).concat(d[k]||[])});S.est=S.est.filter(x=>x.pid!==pid).concat((d.est||[]).map(i=>{const o2=keepEst.find(k=>k.id===i.id);return o2?Object.assign(i,{qtd:o2.qtd,cons:o2.cons}):i}));if(!ex)S.fam=d.fam||S.fam}
+  if(!ex||ex.papel==='usuario'||ex.papel==='familiar'){['meds','rot','passos','tur','cons','profs'].forEach(k=>{if(k==='cons'||k==='profs'){if(!d[k])return}S[k]=S[k].filter(x=>x.pid!==pid).concat(d[k]||[])});S.est=S.est.filter(x=>x.pid!==pid).concat((d.est||[]).map(i=>{const o2=keepEst.find(k=>k.id===i.id);return o2?Object.assign(i,{qtd:o2.qtd,cons:o2.cons}):i}));if(!ex)S.fam=d.fam||S.fam}
   mergeLogs(d.logs);S.cur=pid;return {ok:true,msg:ex?'Atualização recebida':(d.papel==='familiar'?'Pronto! Você agora acompanha ':'Pronto! Você agora cuida de ')+curto(d.pessoa.nome)};
 }}
 const zap=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length>=10&&d.length<=11)d='55'+d;return d};
@@ -927,6 +1038,7 @@ function logForm(k,pre={}){
   if(needPh&&!files.length){toast('Falta a foto');return false}
   let d={};
   if(k==='agua')d={ml:+(o.mlx||o.ml)||0,via:o.via};
+  else if((k==='situacao'||k==='conquista')&&!String(o.txt||'').trim()&&!files.length&&!afiles.length){toast('Escreva o que aconteceu');return false}
   else if(k==='nota'){if(!String(o.txt||'').trim()&&!files.length&&!afiles.length){toast('Escreva ou grave a anotação');return false}d={txt:o.txt||''}}
   else if(k==='vitais'){['ps','pd','fc','tc','sat','gl'].forEach(x=>{if(o[x])d[x]=o[x]});if(!Object.keys(d).length){toast('Preencha ao menos um valor');return false}}
   else{d={...o};delete d.hora;delete d.foto;delete d.audio;if(d.tp!==undefined)d.tp=[].concat(d.tp)}
@@ -993,7 +1105,7 @@ function famForm(){
   S.fam={admin:{n:o.an,e:o.ae,t:o.at},mem:[0,1,2,3].map(i=>({n:o['mn'+i],par:o['mp'+i],t:o['mt'+i]})).filter(x=>x.n)};
  });
 }
-const EMO={entrada:'🟢',saida:'🔴',chegada:'📍',pele:'🩹',med:'💊',agua:'💧',refeicao:'🥣',elim:'🧷',higiene:'🛁',decubito:'🛏️',vitais:'❤️',humor:'🙂',nota:'📝',rot:'✅',plantao:'🔁'};
+const EMO={sono:'😴',situacao:'📌',conquista:'⭐',consulta:'🩺',entrada:'🟢',saida:'🔴',chegada:'📍',pele:'🩹',med:'💊',agua:'💧',refeicao:'🥣',elim:'🧷',higiene:'🛁',decubito:'🛏️',vitais:'❤️',humor:'🙂',nota:'📝',rot:'✅',plantao:'🔁'};
 const EMR={banho:'🛁',posicao:'🛏️',sentar:'🪑',sonda_dieta:'🥣',sonda_agua:'💧',agua:'💧',refeicao:'🥣',bucal:'🪥',fralda:'🧷',exercicio:'🤸',sinais:'❤️',outro:'📌'};
 const emoAg=a=>a.k==='med'?'💊':(EMR[a.o.t]||'📌');
 const emoLog=l=>l.tipo==='nota'&&/^SOS/.test(l.dados.txt||'')?'🚨':(EMO[l.tipo]||'📝');
@@ -1005,8 +1117,9 @@ function msgTxt(kind,extra={}){
  const L=[],sec=t=>{L.push('',t)};
  L.push(`🏡 *ACOLHIDA · ${kind==='plantao'?'Passagem de plantão':'Resumo do dia'}*`,`👤 *${p.nome}*`,`📅 ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} · ${hm(Date.now())}`);
  if(S.set.by||qa)L.push(`🙋 Cuidando: ${S.set.by||qa.quem}${prox_t?' → próximo turno: '+prox_t.quem:''}`);
+ {const t=turnoAtivo();if(t&&t.pid===p.id)L.push(`🟢 Em turno desde ${hm(t.ini)} (${durTxt(Date.now()-t.ini)})`)}
  L.push('━━━━━━━━━━━━');
- sec('📊 *RESUMO DA ROTINA*');L.push(`✅ ${feitas.length} de ${ag.length} feitas · 🔴 ${atras.length} atrasada${atras.length==1?'':'s'}${agora.length?' · 🟡 '+agora.length+' na hora':''} · ⏳ ${vir.length} ainda por vir`);
+ sec('📊 *AGENDA*');L.push(`✅ ${feitas.length} de ${ag.length} atividades concluídas · 🔴 ${atras.length} atrasada${atras.length==1?'':'s'}${agora.length?' · 🟡 '+agora.length+' na hora':''} · ⏳ ${vir.length} ainda por vir`);
  if(atras.length||nao.length||agora.length){sec('🚨 *ATENÇÃO*');agora.forEach(a=>L.push(`🟡 ${a.h} · ${emoAg(a)} ${a.nome} · na hora agora`));atras.slice(-8).forEach(a=>L.push(`🔴 ${a.h} · ${emoAg(a)} ${a.nome} · atrasada`));if(atras.length>8)L.push(`🔴 e mais ${atras.length-8} atrasada${atras.length-8>1?'s':''} mais cedo (veja no app)`);nao.forEach(a=>L.push(`⚠️ ${a.h} · ${emoAg(a)} ${a.nome} · ${a.st}${a.l.dados.obs?' ('+a.l.dados.obs+')':''}`))}
  if(prox.length){sec('🔜 *PRÓXIMAS 2 HORAS*');prox.forEach(a=>L.push(`🕐 ${a.h} · ${emoAg(a)} ${a.nome}`))}
  const md=lt.filter(l=>l.tipo==='med');if(md.length){sec('💊 *REMÉDIOS*');md.forEach(l=>{const m=S.meds.find(x=>x.id===l.dados.mid);L.push(`${l.dados.st==='dado'?'✅':'⚠️'} ${l.dados.hora} · ${m?m.nome+' '+m.dose:'Remédio'} · ${l.dados.st}${l.by?' ('+l.by+')':''}`)})}
@@ -1015,9 +1128,11 @@ function msgTxt(kind,extra={}){
  const el=lt.filter(l=>l.tipo==='elim');if(el.length){const fr=el.filter(l=>[].concat(l.dados.tp||[]).some(x=>/Fralda/.test(x))).length,ev=el.filter(l=>[].concat(l.dados.tp||[]).some(x=>/fezes/i.test(x))).length;sec('🧷 *FRALDAS E ELIMINAÇÕES*');L.push(`${fr} troca${fr==1?'':'s'} de fralda · ${ev} evacuaç${ev==1?'ão':'ões'}`)}
  const ps=lt.filter(l=>l.tipo==='decubito');if(ps.length||+p.decubito){const u=lastPos(p.id);sec('🛏️ *POSIÇÃO*');L.push(u?`Última: ${u.dados.pos} às ${hm(u.t)} · ${ps.length} mudança${ps.length==1?'':'s'} hoje`:'Nenhuma mudança registrada hoje');ps.filter(l=>l.dados.pele&&l.dados.pele!=='Sem alteração').forEach(l=>L.push(`⚠️ Pele: ${l.dados.pele.toLowerCase()}${l.dados.loc?' ('+l.dados.loc+')':''}`))}
  const vt=lt.filter(l=>l.tipo==='vitais').pop();if(vt){const v=vt.dados,f=vitFlags(v);sec(`❤️ *SINAIS VITAIS* (${hm(vt.t)})`);if(v.ps)L.push(`• Pressão: ${v.ps}/${v.pd||'?'} mmHg`);if(v.fc)L.push(`• Batimentos: ${v.fc} bpm`);if(v.tc)L.push(`• Temperatura: ${String(v.tc).replace('.',',')} °C`);if(v.sat)L.push(`• Saturação: ${v.sat}%`);if(v.gl)L.push(`• Glicemia: ${v.gl} mg/dL`);if(f.length)L.push(`⚠️ ${f.join(', ')}: avisar a equipe de saúde`)}
+ const hg=lt.filter(l=>l.tipo==='higiene');if(hg.length){sec('🛁 *CUIDADOS*');hg.forEach(l=>L.push(`• ${hm(l.t)} · ${resumo(l)}`))}
+ const cs=proxCons(p).slice(0,3);if(cs.length){sec('🩺 *CONSULTAS*');cs.forEach(c=>L.push(`• ${dbr(c.data)}${c.hora?' '+c.hora:''} · ${c.esp||'Consulta'}${c.prof?' · '+c.prof:''}${c.local?' · '+c.local:''}`))}
  const ac=acabando(p);if(ac.length){sec('📦 *ESTOQUE*');ac.forEach(i=>L.push(`🟠 ${i.nome}: ${+i.qtd||0} ${i.un||''} (acabando)`))}
- const outros=lt.filter(l=>!['med','agua','refeicao','elim','vitais'].includes(l.tipo)).slice(-12);
- if(outros.length){sec('📝 *REGISTROS*');outros.forEach(l=>L.push(`${emoLog(l)} *${hm(l.t)} · ${QN[l.tipo]||l.tipo}*${l.by?' _('+l.by+')_':''}`,`   ${resumo(l)}${l.fotos&&l.fotos.length?' 📷':''}${l.audios&&l.audios.length?' 🎙️':''}`))}
+ const outros=lt.filter(l=>!['med','agua','refeicao','elim','vitais','higiene'].includes(l.tipo)).slice(-12);
+ if(outros.length){sec('📝 *ÚLTIMOS REGISTROS*');outros.forEach(l=>L.push(`${emoLog(l)} *${hm(l.t)} · ${QN[l.tipo]||l.tipo}*${l.by?' _('+l.by+')_':''}`,`   ${resumo(l)}${l.fotos&&l.fotos.length?' 📷':''}${l.audios&&l.audios.length?' 🎙️':''}`))}
  if(extra.obs||extra.nf||extra.na){sec('💬 *CONSIDERAÇÕES FINAIS*');if(extra.obs)L.push(extra.obs.trim());if(extra.nf||extra.na)L.push(`📎 Anexos: ${[extra.nf?extra.nf+' foto'+(extra.nf>1?'s':''):'',extra.na?extra.na+' áudio'+(extra.na>1?'s':''):''].filter(Boolean).join(' e ')}`)}
  L.push('','━━━━━━━━━━━━','_Acolhida · apoio a quem cuida. Não substitui a orientação da equipe de saúde._');
  return L.join('\n');
@@ -1091,7 +1206,7 @@ const A={
  phZoom:(i,b)=>{const f=b.closest('[data-phb]')._files[+i];($('dlg').open?$('dlg'):document.body).appendChild($('zoom'));$('zimg').src=URL.createObjectURL(f);$('zoom').classList.add('on');return 1},
  rec:(v,b)=>{const box=b.closest('[data-rec]');if(REC&&REC.box===box)recStop();else if(!REC)recStart(box);return 1},
  recDel:(v,b)=>{recSet(b.closest('[data-rec]'),null);return 1},
- recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0);if(S.set.pendConv){const c=S.set.pendConv;delete S.set.pendConv;unpackZ(c).then(d=>{const r=importar(d);save();toast(r.msg);BEMV=true;render()}).catch(()=>toast('Este link de convite está incompleto. Peça outro.'))}},avaliar:()=>{avalForm();return 1},avaliarN:n=>{avalForm(+n);return 1},doar:()=>{doarSheet();return 1},verFoto:()=>{verFoto();return 1},fotoTam:k=>{S.set.fotoTam=k;save();render();verFoto();return 1},copiarPix:()=>{navigator.clipboard?.writeText(DOACAO.pix).then(()=>toast('Chave PIX copiada'),()=>toast('Copie a chave manualmente'));return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},verComo:k=>{VC=k||'';scrollTo(0,0);toast(VC?'Modo de teste ligado':'Você voltou a ser administrador')},convCuid:()=>{conviteGera('usuario');return 1},convFam:()=>{conviteGera('familiar');return 1},enviarReg:()=>{enviarReg();return 1},
+ recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0);if(S.set.pendConv){const c=S.set.pendConv;delete S.set.pendConv;unpackZ(c).then(d=>{const r=importar(d);save();toast(r.msg);BEMV=true;render()}).catch(()=>toast('Este link de convite está incompleto. Peça outro.'))}},avaliar:()=>{avalForm();return 1},avaliarN:n=>{avalForm(+n);return 1},doar:()=>{doarSheet();return 1},verFoto:()=>{verFoto();return 1},fotoTam:k=>{S.set.fotoTam=k;save();render();verFoto();return 1},copiarPix:()=>{navigator.clipboard?.writeText(DOACAO.pix).then(()=>toast('Chave PIX copiada'),()=>toast('Copie a chave manualmente'));return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},addCons:()=>{consForm();return 1},editCons:id=>{consForm(S.cons.find(c=>c.id===id));return 1},delCons:id=>{if(confirm('Excluir esta consulta?')){S.cons=S.cons.filter(c=>c.id!==id);closeSheet()}},addProf:()=>{profForm();return 1},editProf:id=>{profForm(S.profs.find(x=>x.id===id));return 1},delProf:id=>{S.profs=S.profs.filter(x=>x.id!==id);closeSheet()},prepCons:id=>{prepCons(id);return 1},relCons:()=>{closeSheet();ptab='relatorio';location.hash='pront'},stCons:v=>{const [id,st]=v.split('|'),c=S.cons.find(x=>x.id===id);if(!c)return 1;c.st=st;if(st==='realizado'||st==='faltou')addLog('consulta',{cid:id,st,esp:c.esp,prof:c.prof},null);toast(CST[st][0])},rvFull:()=>{RVF=!RVF;const e=$('rvis');if(e){e.classList.toggle('full',RVF);e.scrollTop=0}return 1},verComo:k=>{VC=k||'';scrollTo(0,0);toast(VC?'Modo de teste ligado':'Você voltou a ser administrador')},convCuid:()=>{conviteGera('usuario');return 1},convFam:()=>{conviteGera('familiar');return 1},enviarReg:()=>{enviarReg();return 1},
  addPasso:()=>{passoForm();return 1},editPasso:id=>{passoForm(S.passos.find(x=>x.id===id));return 1},delPasso:id=>{S.passos=S.passos.filter(x=>x.id!==id);S.rot.forEach(r=>{if(r.guia==='c:'+id)r.guia=''});closeSheet()},
  sair:()=>{A.delPerson(null,null,1);return 1},editPerson:()=>{personForm(P());return 1},
  delPerson:(a,b,force)=>{const p=P();ask((force?'Sair do cadastro de ':'Remover ')+esc(p.nome)+' deste celular? Os registros daqui serão apagados.',()=>{S.people=S.people.filter(x=>x.id!==p.id);['meds','rot','logs','docs','est','tur','passos','dietas'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==p.id));S.cur=S.people[0]?.id||null});return 1},
@@ -1124,8 +1239,8 @@ const A={
  guiar:i=>{guiar(i);return 1},gnext:()=>{gp++;stepView();return 1},gprev:()=>{gp=Math.max(0,gp-1);stepView();return 1},
  gfim:()=>{const r=G.reg||'nota';closeSheet();logForm(r);return 1},
  zoom:id=>{($('dlg').open?$('dlg'):document.body).appendChild($('zoom'));getPh(id).then(v=>{if(v){$('zimg').src=v;$('zoom').classList.add('on')}});return 1},unzoom:()=>{$('zoom').classList.remove('on');return 1},
- backup:()=>{copy(JSON.stringify(S));return 1},
- restore:()=>{$('dform').innerHTML=`<h2>Restaurar backup</h2><label>Cole aqui o texto do backup<textarea name="b" rows="6"></textarea></label><div class="row"><span class="sp"></span><button type="button" class="btn lt" data-act="close">Cancelar</button><button class="btn acc" type="submit">Restaurar</button></div>`;onSub=o=>{try{const d=JSON.parse(o.b);if(!Array.isArray(d.people))throw 0;S=Object.assign(blank(),d);applyLook()}catch(e){toast('Backup inválido');return false}};openDlg();return 1}
+ backup:()=>{backupSheet();return 1},
+ restore:()=>{restoreSheet();return 1}
 };
 
 let lastSos=0;

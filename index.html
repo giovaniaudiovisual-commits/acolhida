@@ -244,7 +244,7 @@ const I={
 const ic=(k,c='i')=>`<svg class="${c}" viewBox="0 0 24 24">${I[k]||I.nota}</svg>`;
 
 /* ---------- catálogos ---------- */
-const AVISOS=['A Acolhida é um assistente do cuidador: ajuda a anotar, organizar e lembrar. É mais uma ferramenta de apoio, não a solução.','Não é prontuário médico e não substitui médico, enfermagem, cuidador nem a equipe de saúde.','Não diagnostica, não prescreve, não muda doses e não decide de quanto em quanto tempo virar a pessoa. Isso vem sempre da orientação profissional.','O alarme é só um reforço. Ele pode falhar (celular no silencioso, sem bateria, app fechado, sem internet). A responsabilidade pelos cuidados continua sendo de quem cuida.','Nada é marcado como feito sozinho: só conta o que uma pessoa confirmou.','Fotos: nunca mostre o rosto e cubra as partes íntimas. Fotografe só o necessário, sempre preservando a dignidade da pessoa assistida.','Em emergência, ligue 192 (SAMU).','Nesta versão de teste os dados ficam no seu celular. Cuide de quem tem acesso a ele.'];
+const AVISOS=['A Acolhida é um assistente do cuidador: ajuda a anotar, organizar e lembrar. É mais uma ferramenta de apoio, não a solução.','Não é prontuário médico e não substitui médico, enfermagem, cuidador nem a equipe de saúde.','Não diagnostica, não prescreve, não muda doses e não decide de quanto em quanto tempo virar a pessoa. Isso vem sempre da orientação profissional.','O alarme é só um reforço. Ele pode falhar (celular no silencioso, sem bateria, app fechado, sem internet). A responsabilidade pelos cuidados continua sendo de quem cuida.','Nada é marcado como feito sozinho: só conta o que uma pessoa confirmou.','Foto de identificação: só uma, para reconhecer a pessoa assistida, com autorização da família. Nas fotos de cuidado: nunca mostre o rosto e cubra as partes íntimas. Fotografe só o necessário, sempre preservando a dignidade da pessoa assistida.','Em emergência, ligue 192 (SAMU).','Nesta versão de teste os dados ficam no seu celular. Cuide de quem tem acesso a ele.'];
 const TABS=[['hoje','Hoje'],['agenda','Agenda'],['pront','Prontuário'],['guia','Guia'],['ficha','Ficha']];
 const TIPOS={idoso:'Pessoa idosa',acamado:'Pessoa acamada',especial:'Pessoa com deficiência / necessidades especiais'};
 const POS=['Barriga para cima','Lado direito','Lado esquerdo','Sentado / cadeira'];
@@ -262,7 +262,7 @@ const QA=[
  {k:'decubito',n:'Mudar posição'},{k:'agua',n:'Água'},{k:'refeicao',n:'Refeição / sonda'},{k:'elim',n:'Fralda / banheiro'},
  {k:'higiene',n:'Banho / higiene'},{k:'vitais',n:'Sinais vitais'},{k:'humor',n:'Comportamento'},{k:'pele',n:'Pele / ferida'},{k:'medica',n:'Área médica'},{k:'nota',n:'Anotação'}
 ];
-const QN=Object.fromEntries(QA.map(q=>[q.k,q.n]));Object.assign(QN,{pele:'Pele / ferida',med:'Remédio',rot:'Rotina',foto:'Foto',doc:'Prontuário',plantao:'Passagem de plantão'});
+const QN=Object.fromEntries(QA.map(q=>[q.k,q.n]));Object.assign(QN,{chegada:'Chegada confirmada',pele:'Pele / ferida',med:'Remédio',rot:'Rotina',foto:'Foto',doc:'Prontuário',plantao:'Passagem de plantão'});
 const radios=(n,a,sel=0)=>`<div class="opts">${a.map((o,i)=>`<label><input type="radio" name="${n}" value="${esc(o)}" ${i===sel?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
 const checks=(n,a,sel=-1)=>`<div class="opts">${a.map((o,i)=>`<label><input type="checkbox" name="${n}" value="${esc(o)}" ${i===sel?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
 const FOTO_AVISO='<b>Antes da foto:</b> nunca mostre o rosto. Cubra as partes íntimas com um paninho; se a lesão for na região íntima, enquadre só a lesão. Fotografe apenas o necessário e preserve a dignidade da pessoa.';
@@ -290,6 +290,7 @@ function resumo(l){
   case 'decubito':return d.pos+' · pele: '+String(d.pele||'').toLowerCase()+(d.loc?' ('+d.loc+')':'');
   case 'humor':return (d.tp||[]).join(', ')+(d.dur?' · '+d.dur+' min':'')+(d.gat?' · antes: '+d.gat:'')+(d.aj?' · ajudou: '+d.aj:'');
   case 'nota':case 'plantao':return d.txt;
+  case 'chegada':return 'Confirmou a pessoa e o local por '+(d.metodo||'');
   case 'pele':return (d.loc||'Pele')+': '+String(d.asp||'').toLowerCase()+(d.tam?' · '+String(d.tam).replace('.',',')+' cm':'')+(d.cur?' · '+d.cur:'');
   case 'rot':return d.nome+(d.st==='não feito'?' · NÃO FEITO'+(d.obs?': '+d.obs:''):(d.obs?' · '+d.obs:''));
   case 'med':{const m=S.meds.find(x=>x.id===d.mid);return (m?m.nome+' '+m.dose:'Remédio')+' ('+d.hora+'): '+d.st+(d.obs?' · '+d.obs:'')}
@@ -323,14 +324,35 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 /* ---------- topo ---------- */
 const TERMO=()=>S.set.termo==='cliente'?{um:'cliente',Um:'Cliente',a:'o cliente',de:'do cliente'}:{um:'pessoa assistida',Um:'Pessoa assistida',a:'a pessoa assistida',de:'da pessoa assistida'};
+const ini=n=>String(n||'?').replace(/^Exemplo:\s*/,'').split(/\s+/).filter(w=>!/^(dona|seu|sr\.?|sra\.?|de|da|do|dos|das)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const av=(p,sz=56)=>p&&p.fotoMini?`<img src="${p.fotoMini}" alt="Foto de ${esc(p.nome)}" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--card)">`:`<span aria-hidden="true" style="width:${sz}px;height:${sz}px;border-radius:50%;flex:none;display:inline-grid;place-content:center;background:var(--soft);color:var(--pri);font-weight:900;font-size:${Math.round(sz*.38)}px;border:3px solid var(--card)">${esc(ini(p&&p.nome))}</span>`;
+const normN=n=>String(n||'').replace(/^Exemplo:\s*/i,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().split(/\s+/).filter(w=>w&&!/^(dona|seu|sr\.?|sra\.?|de|da|do|dos|das|e)$/.test(w));
+function similares(p){if(!p)return [];const a=normN(p.nome);return S.people.filter(x=>x.id!==p.id).filter(x=>{const b=normN(x.nome);return a[0]&&a[0]===b[0]&&(!a[1]||!b[1]||a[1]===b[1])})}
+const mapsUrl=p=>p.geo?`https://www.google.com/maps/search/?api=1&query=${p.geo.lat},${p.geo.lng}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.end||'')}`;
+function distM(a,b){const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const posAgora=()=>new Promise((ok,no)=>{try{navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}),no,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}catch(e){no(e)}});
+const confirmados=new Set();
+function confirmSheet(p){
+ const sim=similares(p),todos=[p,...sim].sort(()=>Math.random()-.5);
+ $('dform').innerHTML=`<h2>Confirme quem você está atendendo</h2>
+ <div class="row" style="gap:14px">${av(p,84)}<div class="sp"><b style="font-size:1.25rem">${esc(p.nome)}</b><br><span class="mut">${esc(TIPOS[p.tipo]||'')}${idade(p.nasc)?' · '+idade(p.nasc):''}</span></div></div>
+ ${sim.length?`<div class="alert" style="margin:0">Atenção: existe${sim.length>1?'m':''} ${sim.length} pessoa${sim.length>1?'s':''} com nome parecido: ${sim.map(x=>esc(x.nome)).join(', ')}. Confira antes de dar remédio ou fazer qualquer cuidado.</div>`:''}
+ <b>Em qual endereço você está agora?</b>
+ <div class="list">${todos.map(x=>`<button type="button" class="item" data-act="cfEnd" data-id="${x.id}|${p.id}" style="text-align:left;cursor:pointer">${av(x,44)}<div class="d"><b>${esc(x.end||'Endereço não cadastrado')}</b>${x.end?'':`<br><span class="mut">casa de ${esc(x.nome)}</span>`}</div></button>`).join('')}</div>
+ <button type="button" class="btn lt" data-act="cfGeo" data-id="${p.id}">Confirmar pela localização do celular</button>
+ <div class="row"><button type="button" class="btn lt" data-act="cfOutra" style="flex:1 1 8rem">Não é esta pessoa</button></div>
+ <p class="mut" style="margin:0;font-size:.85rem">A confirmação fica anotada no diário como chegada, com o horário.</p>`;
+ onSub=null;openDlg();
+}
+function confirmar(p,metodo){confirmados.add(p.id);S.cur=p.id;addLog('chegada',{metodo},null);save();closeSheet();render();toast('Confirmado: '+curto(p.nome))}
 function renderWho(){
  const p=P();
- $('who').innerHTML=(p?`<button class="chip on" data-act="trocar" aria-label="Trocar de ${TERMO().um}">${esc(curto(p.nome))} ▾</button>`:`<button class="chip" data-act="addPerson">+ ${TERMO().Um}</button>`)+`<button class="chip" data-act="font" aria-label="Tamanho da letra">Aa</button><button class="sos" data-act="sos" style="border:0">SOS</button>`;
+ $('who').innerHTML=(p?`<button class="chip on" data-act="trocar" aria-label="Trocar de ${TERMO().um}" style="display:inline-flex;align-items:center;gap:6px;padding-left:5px">${av(p,32)}${esc(similares(p).length?(w=>w.length>1?w[0]+' '+w[w.length-1]:w[0])(String(p.nome).replace(/^Exemplo:\s*/,'').split(/\s+/)):curto(p.nome))} ▾</button>`:`<button class="chip" data-act="addPerson">+ ${TERMO().Um}</button>`)+`<button class="chip" data-act="font" aria-label="Tamanho da letra">Aa</button><button class="sos" data-act="sos" style="border:0">SOS</button>`;
 }
 function trocarSheet(){
  const p=P(),T=TERMO();
  $('dform').innerHTML=`<div class="row"><h2 class="sp">Trocar de ${T.um}</h2><button type="button" class="x" data-act="close" aria-label="Fechar">×</button></div>
- <div class="list">${S.people.map(x=>{const ag=agenda(x),atr=ag.filter(a=>a.st==='atrasado'||a.st==='agora').length,on=p&&x.id===p.id;return `<button type="button" class="item" data-act="pick" data-id="${x.id}" style="text-align:left;cursor:pointer;${on?'border:2px solid var(--pri)':''}"><div class="d"><b style="font-size:1.1rem">${esc(x.nome)}</b>${on?' <span class="tag ok">aberta agora</span>':''}<br><span class="mut">${esc(TIPOS[x.tipo]||'')} · ${x.papel==='usuario'?'você cuida (configurado por '+esc(x.adminNome||'outra pessoa')+')':'você administra'}</span>${atr?`<br><span class="flag">${atr} cuidado${atr>1?'s':''} na hora ou atrasado${atr>1?'s':''}</span>`:''}</div></button>`}).join('')}</div>
+ <div class="list">${S.people.map(x=>{const ag=agenda(x),atr=ag.filter(a=>a.st==='atrasado'||a.st==='agora').length,on=p&&x.id===p.id;return `<button type="button" class="item" data-act="pick" data-id="${x.id}" style="text-align:left;cursor:pointer;${on?'border:2px solid var(--pri)':''}">${av(x,52)}<div class="d"><b style="font-size:1.1rem">${esc(x.nome)}</b>${on?' <span class="tag ok">aberta agora</span>':''}${x.end?'<br><span class="mut">📍 '+esc(x.end)+'</span>':''}<br><span class="mut">${esc(TIPOS[x.tipo]||'')} · ${x.papel==='usuario'?'você cuida (configurado por '+esc(x.adminNome||'outra pessoa')+')':'você administra'}</span>${atr?`<br><span class="flag">${atr} cuidado${atr>1?'s':''} na hora ou atrasado${atr>1?'s':''}</span>`:''}</div></button>`}).join('')}</div>
  <div class="row"><button type="button" class="btn" data-act="novaPessoa" style="flex:1 1 12rem">+ Adicionar ${T.um}</button><button type="button" class="btn lt" data-act="colar" style="flex:1 1 10rem">Recebi um convite</button></div>
  <p class="mut" style="margin:0;font-size:.85rem">Cada ${T.um} tem a própria agenda, registros e família, separados. Os alarmes tocam para todas.</p>`;
  onSub=null;openDlg();
@@ -347,16 +369,16 @@ V.hoje=()=>{
  const lt=logsOf(p.id,today());let hero;const iv=+p.decubito||0;
  if(iv){
   const l=lastPos(p.id),el=l?(Date.now()-l.t)/60000:iv,left=Math.round(iv-el),pr=Math.max(0,Math.min(1,el/iv)),late=left<=0;
-  hero=`<div class="hero ${late?'late':''}"><div class="wrap hero-in"><div><p>${esc(TIPOS[p.tipo]||'')}</p><h1>${esc(p.nome)}</h1><p>${l?'Posição: <b>'+esc(l.dados.pos)+'</b> desde '+hm(l.t):'Nenhuma mudança de posição registrada.'}</p>${late?`<div class="alert">Hora de virar. Sugestão: ${POS[nextPos()]}.</div>`:''}<button class="btn ${late?'acc':'wh'}" data-act="qa" data-id="decubito">${ic('foto')} Virei: registrar com foto</button></div>
+  hero=`<div class="hero ${late?'late':''}"><div class="wrap hero-in"><div><div class="row" style="gap:12px;flex-wrap:nowrap">${av(p,64)}<div><p style="margin:0">${esc(TIPOS[p.tipo]||'')}</p><h1>${esc(p.nome)}</h1></div></div><p>${l?'Posição: <b>'+esc(l.dados.pos)+'</b> desde '+hm(l.t):'Nenhuma mudança de posição registrada.'}</p>${late?`<div class="alert">Hora de virar. Sugestão: ${POS[nextPos()]}.</div>`:''}<button class="btn ${late?'acc':'wh'}" data-act="qa" data-id="decubito">${ic('foto')} Virei: registrar com foto</button></div>
   <div class="ring">${ringSvg(pr)}<div class="num">${late?'Agora':fmtMin(left)}<small>${late?'virar':'para virar'}</small></div></div></div></div>`;
  }else{
   const ml=lt.filter(l=>l.tipo==='agua').reduce((s,l)=>s+(+l.dados.ml||0),0),meta=+p.metaAgua||0;
-  hero=`<div class="hero"><div class="wrap hero-in"><div><p>${esc(TIPOS[p.tipo]||'')}</p><h1>${esc(p.nome)}</h1><p>${meta?'Meta de água: '+meta+' ml':'Coloque a meta de água na ficha, se a equipe orientou.'}</p><button class="btn wh" data-act="qa" data-id="agua">Registrar água</button></div><div class="ring">${ringSvg(meta?Math.min(1,ml/meta):0)}<div class="num">${ml} ml<small>água hoje</small></div></div></div></div>`;
+  hero=`<div class="hero"><div class="wrap hero-in"><div><div class="row" style="gap:12px;flex-wrap:nowrap">${av(p,64)}<div><p style="margin:0">${esc(TIPOS[p.tipo]||'')}</p><h1>${esc(p.nome)}</h1></div></div><p>${meta?'Meta de água: '+meta+' ml':'Coloque a meta de água na ficha, se a equipe orientou.'}</p><button class="btn wh" data-act="qa" data-id="agua">Registrar água</button></div><div class="ring">${ringSvg(meta?Math.min(1,ml/meta):0)}<div class="num">${ml} ml<small>água hoje</small></div></div></div></div>`;
  }
  const ag=agenda(p),feitos=ag.filter(a=>a.l).length,prox=ag.filter(a=>!a.l),ac=acabando(p),qa=quemAgora(p);
  return hero+`<div class="wrap">
  ${(()=>{const sa=saidaAberta(p);return sa?`<div class="alert" style="margin:0 0 14px">${esc(sa.dest||'Fora de casa')} desde ${dbr(sa.data)}. <button class="btn sm wh" data-act="voltou" data-id="${sa.id}">Registrar volta</button></div>`:''})()}
- <section class="blk card row" style="padding:10px 14px"><div class="sp"><span class="mut">Cuidando agora${qa?' (turno até '+qa.fim+')':''}</span><br><b style="font-size:1.15rem">${esc(S.set.by||(qa&&qa.quem)||'Toque para dizer quem é')}</b></div><button class="btn sm lt" data-act="quem">Trocar</button></section>
+ <section class="blk card row" style="padding:10px 14px"><div class="sp"><span class="mut">Cuidando agora${qa?' (turno até '+qa.fim+')':''}</span><br><b style="font-size:1.15rem">${esc(S.set.by||(qa&&qa.quem)||'Toque para dizer quem é')}</b></div><button class="btn sm lt" data-act="quem">Trocar</button><button class="btn sm" data-act="chegada">Confirmar chegada</button></section>
  ${ac.length?`<section class="blk card" style="border-color:var(--acc)"><b class="flag">Acabando:</b> ${ac.map(i=>esc(i.nome)+' ('+(+i.qtd||0)+' '+esc(i.un||'')+')').join(', ')} <button class="btn sm acc" data-act="compras" style="margin-top:8px">Lista de compras</button></section>`:''}
  <section class="blk"><div class="sec-h"><h2>Agenda de hoje</h2><span class="mut">${feitos} de ${ag.length} feitos</span></div>
  ${ag.length?`<div class="list">${prox.map(agRow).join('')}${ag.filter(a=>a.l).map(agRow).join('')}</div>`:`<div class="card empty"><p class="mut">Nada agendado ainda.</p><div class="row" style="justify-content:center"><button class="btn" data-act="addMed">+ Remédio</button><button class="btn" data-act="addRot">+ Rotina</button></div></div>`}</section>
@@ -558,9 +580,9 @@ V.ficha=()=>{
  if(!p)return `<div class="wrap" style="padding-top:18px"><h2>Emergência</h2><div style="margin:12px 0">${sos}</div><div class="row"><button class="btn" data-act="novaPessoa">Cadastrar quem eu cuido</button><button class="btn lt" data-act="colar">Recebi um convite</button></div>${look()}${cfg()}</div>`;
  const f=(k,v)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="mut" style="font-size:.88rem">${k}</span><br><b>${v?esc(v):'<span class="mut">não informado</span>'}</b></div>`;
  const ms=S.meds.filter(m=>m.pid===p.id&&medAtivo(m)),fam=S.fam;
- return `<div class="hero"><div class="wrap"><p>Ficha de emergência</p><h1>${esc(p.nome)}</h1><p>${esc(TIPOS[p.tipo]||'')}${p.nasc?' · nascimento '+esc(p.nasc.split('-').reverse().join('/')):''}</p><div style="margin-top:12px">${sos}</div></div></div>
+ return `<div class="hero"><div class="wrap"><div class="row" style="gap:14px;flex-wrap:nowrap">${av(p,88)}<div><p style="margin:0">Ficha de emergência</p><h1>${esc(p.nome)}</h1></div></div>${p.end||p.geo?`<p>📍 ${esc(p.end||'Localização salva')} · <a href="${mapsUrl(p)}" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Abrir no mapa</a></p>`:''}<p>${esc(TIPOS[p.tipo]||'')}${p.nasc?' · nascimento '+esc(p.nasc.split('-').reverse().join('/')):''}</p><div style="margin-top:12px">${sos}</div></div></div>
  <div class="wrap">
- <section class="blk card">${f('Condições de saúde / diagnósticos',p.cond)}${f('Alergias',p.alerg)}${f('Mobilidade',p.mob)}${f('Dispositivos (sonda, oxigênio, bolsa…)',p.disp)}${f('Como se comunica',p.com)}${f('O que acalma / do que gosta',p.acalma)}${f('Dieta e consistência',p.dieta)}${f('Plano de saúde / cartão SUS',p.plano)}${f('Médico, EMAD ou equipe responsável',p.medico)}${f('Remédios em uso',ms.map(m=>m.nome+' '+m.dose+' ('+m.horas.join(', ')+')').join('; '))}
+ <section class="blk card">${f('Condições de saúde / diagnósticos',p.cond)}${f('Alergias',p.alerg)}${f('Mobilidade',p.mob)}${f('Dispositivos (sonda, oxigênio, bolsa…)',p.disp)}${f('Como se comunica',p.com)}${f('O que acalma / do que gosta',p.acalma)}${f('Dieta e consistência',p.dieta)}${f('Endereço da casa',p.end)}${f('Plano de saúde / cartão SUS',p.plano)}${f('Médico, EMAD ou equipe responsável',p.medico)}${f('Remédios em uso',ms.map(m=>m.nome+' '+m.dose+' ('+m.horas.join(', ')+')').join('; '))}
  <h3 style="margin:14px 0 6px">Contatos de emergência</h3>${(p.cont||[]).filter(c=>c.n||c.t).map(c=>`<div class="row" style="padding:6px 0"><div class="sp"><b>${esc(c.n)}</b><br><span class="mut">${esc(c.t)}</span></div>${c.t?`<a class="btn sm" href="tel:${esc(c.t.replace(/[^\d+]/g,''))}">Ligar</a>`:''}</div>`).join('')||'<p class="mut">Nenhum contato cadastrado.</p>'}
  <div class="row" style="margin-top:12px"><button class="btn" data-act="editPerson">Editar ficha</button><button class="btn lt" data-act="copyFicha">Copiar ficha</button><button class="btn lt" data-act="delPerson">Remover</button><button class="btn lt so-usuario" data-act="sair">Sair deste cadastro</button></div></section>
  <section class="blk card"><h3>Compartilhar</h3><p style="margin:6px 0 10px">Seu papel aqui: <span class="tag ${ED()?'ok':''}">${ED()?'Administrador':'Cuidador / usuário'}</span>${ED()?'':' · administração: '+esc(p.adminNome||'-')}</p>
@@ -596,7 +618,8 @@ const somSel=v=>`<label>Som do alarme<div class="row"><select name="som" class="
 function personForm(p){
  const n=!p;p=p||{tipo:'idoso',decubito:0,cont:[]};const c=p.cont||[];
  const inp=(k,l,ph='')=>`<label>${l}<input name="${k}" value="${esc(p[k]||'')}" placeholder="${ph}"></label>`;
- sheet(n?'Nova '+(S.set.termo==='cliente'?'ficha de cliente':'pessoa assistida'):'Editar ficha',`${inp('nome','Nome')}
+ sheet(n?'Nova '+(S.set.termo==='cliente'?'ficha de cliente':'pessoa assistida'):'Editar ficha',`<div class="photo" style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="pfAv">${av(p,96)}</span><b>Foto de identificação</b><span class="mut" style="font-size:.85rem;font-weight:600">Só para reconhecer a pessoa e evitar trocas. Use com autorização da família. Fica só nos celulares de quem cuida.</span><button type="button" class="btn sm" data-act="pfFoto">Tirar foto</button><input type="file" id="pfIn" accept="image/*" capture="environment" hidden><input type="hidden" name="fotoMini" value="${esc(p.fotoMini||'')}"></div>${inp('nome','Nome completo')}
+ <label>Endereço da casa<input name="end" value="${esc(p.end||'')}" placeholder="Rua, número, bairro, cidade"></label><div class="row"><button type="button" class="btn sm lt" data-act="pfGeo">Usar a localização atual (estou na casa)</button><span id="pfGeoT" class="mut" style="font-size:.85rem">${p.geo?'Localização salva ✓':''}</span></div><input type="hidden" name="geo" value="${esc(p.geo?JSON.stringify(p.geo):'')}">
  <label>Tipo<select name="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${p.tipo===k?'selected':''}>${v}</option>`).join('')}</select></label>
  <label>Data de nascimento<input type="date" name="nasc" value="${esc(p.nasc||'')}"></label>
  ${inp('cond','Condições de saúde / diagnósticos','Alzheimer, AVC, autismo, paralisia cerebral…')}${inp('alerg','Alergias')}
@@ -607,7 +630,7 @@ function personForm(p){
  <b>Contatos de emergência</b>${[0,1,2].map(i=>`<div class="g2"><input name="cn${i}" placeholder="Nome / relação" value="${esc((c[i]||{}).n||'')}"><input name="ct${i}" type="tel" placeholder="Telefone" value="${esc((c[i]||{}).t||'')}"></div>`).join('')}`,o=>{
   if(!String(o.nome||'').trim()){toast('Informe o nome');return false}
   const q=n?{id:uid()}:p;
-  Object.assign(q,{nome:o.nome.trim(),tipo:o.tipo,nasc:o.nasc,cond:o.cond,alerg:o.alerg,mob:o.mob,disp:o.disp,com:o.com,acalma:o.acalma,dieta:o.dieta,plano:o.plano,medico:o.medico,decubito:+o.decubito,metaAgua:+o.metaAgua||0,som:o.som,fotoPos:!!o.fotoPos,cont:[0,1,2].map(i=>({n:o['cn'+i],t:o['ct'+i]}))});
+  Object.assign(q,{fotoMini:o.fotoMini||'',end:String(o.end||'').trim(),geo:o.geo?JSON.parse(o.geo):null,nome:o.nome.trim(),tipo:o.tipo,nasc:o.nasc,cond:o.cond,alerg:o.alerg,mob:o.mob,disp:o.disp,com:o.com,acalma:o.acalma,dieta:o.dieta,plano:o.plano,medico:o.medico,decubito:+o.decubito,metaAgua:+o.metaAgua||0,som:o.som,fotoPos:!!o.fotoPos,cont:[0,1,2].map(i=>({n:o['cn'+i],t:o['ct'+i]}))});
   if(n){q.papel='admin';S.people.push(q);S.cur=q.id}
  });
  if(n){const f=$('dform');f.tipo.onchange=()=>{if(f.tipo.value==='acamado'&&f.decubito.value==='0'){f.decubito.value='120';f.fotoPos.checked=true}}}
@@ -789,7 +812,7 @@ function famForm(){
   S.fam={admin:{n:o.an,e:o.ae,t:o.at},mem:[0,1,2,3].map(i=>({n:o['mn'+i],par:o['mp'+i],t:o['mt'+i]})).filter(x=>x.n)};
  });
 }
-const EMO={pele:'🩹',med:'💊',agua:'💧',refeicao:'🥣',elim:'🧷',higiene:'🛁',decubito:'🛏️',vitais:'❤️',humor:'🙂',nota:'📝',rot:'✅',plantao:'🔁'};
+const EMO={chegada:'📍',pele:'🩹',med:'💊',agua:'💧',refeicao:'🥣',elim:'🧷',higiene:'🛁',decubito:'🛏️',vitais:'❤️',humor:'🙂',nota:'📝',rot:'✅',plantao:'🔁'};
 const EMR={banho:'🛁',posicao:'🛏️',sentar:'🪑',sonda_dieta:'🥣',sonda_agua:'💧',agua:'💧',refeicao:'🥣',bucal:'🪥',fralda:'🧷',exercicio:'🤸',sinais:'❤️',outro:'📌'};
 const emoAg=a=>a.k==='med'?'💊':(EMR[a.o.t]||'📌');
 const emoLog=l=>l.tipo==='nota'&&/^SOS/.test(l.dados.txt||'')?'🚨':(EMO[l.tipo]||'📝');
@@ -871,7 +894,13 @@ function exemplo(){
 
 /* ---------- ações ---------- */
 const A={
- pick:id=>{S.cur=id;closeSheet();scrollTo(0,0)},trocar:()=>{trocarSheet();return 1},termo:v=>{S.set.termo=v},
+ pick:id=>{S.cur=id;closeSheet();scrollTo(0,0);const p=P();if(similares(p).length){save();render();setTimeout(()=>confirmSheet(p),50);return 1}},
+ chegada:()=>{confirmSheet(P());return 1},
+ cfEnd:v=>{const [x,pid]=v.split('|'),px=S.people.find(y=>y.id===x);if(x===pid){confirmar(px,'endereço escolhido')}else{toast('Este endereço é de '+px.nome+'. Abrindo a ficha certa.');confirmar(px,'endereço escolhido (trocou para a pessoa certa)')}return 1},
+ cfGeo:async pid=>{const p=S.people.find(y=>y.id===pid),cand=[p,...similares(p)].filter(x=>x.geo);if(!cand.length){toast('Nenhuma casa com localização salva. Escolha o endereço.');return 1}try{toast('Buscando a localização…');const g=await posAgora();const best=cand.map(x=>({x,d:distM(g,x.geo)})).sort((a,b)=>a.d-b.d)[0];if(best.d<=Math.max(250,g.acc||0)){if(best.x.id!==p.id)toast('Você está na casa de '+best.x.nome+'. Abrindo a ficha certa.');confirmar(best.x,'localização ('+Math.round(best.d)+' m)')}else toast('Nenhuma casa cadastrada perto daqui (a mais próxima está a '+(best.d>1000?(best.d/1000).toFixed(1)+' km':Math.round(best.d)+' m')+'). Escolha o endereço.')}catch(e){toast('Não foi possível usar a localização aqui. Escolha o endereço.')}return 1},
+ cfOutra:()=>{closeSheet();trocarSheet();return 1},
+ pfFoto:()=>{$('pfIn').click();return 1},
+ pfGeo:async()=>{try{$('pfGeoT').textContent='Buscando…';const g=await posAgora();$('dform').geo.value=JSON.stringify({lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6)});$('pfGeoT').textContent='Localização salva ✓ (precisão de '+Math.round(g.acc)+' m)'}catch(e){$('pfGeoT').textContent='Não foi possível pegar a localização aqui.'}return 1},trocar:()=>{trocarSheet();return 1},termo:v=>{S.set.termo=v},
  phTake:(v,b)=>{b.closest('[data-phb]').querySelector('input[type=file]').click();return 1},
  phOk:(v,b)=>{const box=b.closest('[data-phb]');if(box._pend)box._files=(box._files||[]).concat(box._pend);box._pend=null;box.querySelector('.php').hidden=true;box.querySelector('.pht').hidden=false;phRender(box);return 1},
  phNo:(v,b)=>{const box=b.closest('[data-phb]');box._pend=null;box.querySelector('.php').hidden=true;box.querySelector('.pht').hidden=false;box.querySelector('input[type=file]').click();return 1},
@@ -933,8 +962,9 @@ $('dform').addEventListener('submit',async e=>{
  if(r===false){if(btn){btn.disabled=false;btn.textContent='Salvar'}return}
  closeSheet();save();render();
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',async e=>{
  const t=e.target;
+ if(t.id==='pfIn'&&t.files&&t.files[0]){try{const im=await (async f=>{const u=URL.createObjectURL(f),i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});const z=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(i,(i.width-z)/2,(i.height-z)/2,z,z,0,0,220,220);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',.72)})(t.files[0]);$('dform').fotoMini.value=im;$('pfAv').innerHTML=`<img src="${im}" alt="Foto" style="width:96px;height:96px;border-radius:50%;object-fit:cover">`}catch(err){toast('Não deu para usar essa foto')}t.value='';return}
  if(t.type==='file'&&t.closest('[data-phb]')){const box=t.closest('[data-phb]'),f=t.files&&t.files[0];t.value='';if(!f)return;box._pend=f;const pv=box.querySelector('.php');pv.querySelector('img').src=URL.createObjectURL(f);pv.hidden=false;box.querySelector('.pht').hidden=true;return}
  if(t.name==='audio'&&t.closest('[data-rec]')&&t.files&&t.files[0]){const box=t.closest('[data-rec]'),a=box.querySelector('.rec-a');a.src=URL.createObjectURL(t.files[0]);a.hidden=false;box.querySelector('.rec-d').hidden=false;return}
  if(t.dataset.learn){S.learn[t.dataset.learn]=t.checked;save();render()}
@@ -975,6 +1005,7 @@ function render(){
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();setInterval(tick,20000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
+setTimeout(()=>{const p=P();if(S.set.termos&&p&&similares(p).length&&!confirmados.has(p.id))confirmSheet(p)},400);
 }
 </script>
 </body>

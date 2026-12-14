@@ -841,7 +841,7 @@ function msgTxt(kind,extra={}){
  if(S.set.by||qa)L.push(`🙋 Cuidando: ${S.set.by||qa.quem}${prox_t?' → próximo turno: '+prox_t.quem:''}`);
  L.push('━━━━━━━━━━━━');
  sec('📊 *RESUMO DA ROTINA*');L.push(`✅ ${feitas.length} de ${ag.length} feitas · 🔴 ${atras.length} atrasada${atras.length==1?'':'s'}${agora.length?' · 🟡 '+agora.length+' na hora':''} · ⏳ ${vir.length} ainda por vir`);
- if(atras.length||nao.length||agora.length){sec('🚨 *ATENÇÃO*');agora.forEach(a=>L.push(`🟡 ${a.h} · ${emoAg(a)} ${a.nome} · na hora agora`));atras.forEach(a=>L.push(`🔴 ${a.h} · ${emoAg(a)} ${a.nome} · atrasada`));nao.forEach(a=>L.push(`⚠️ ${a.h} · ${emoAg(a)} ${a.nome} · ${a.st}${a.l.dados.obs?' ('+a.l.dados.obs+')':''}`))}
+ if(atras.length||nao.length||agora.length){sec('🚨 *ATENÇÃO*');agora.forEach(a=>L.push(`🟡 ${a.h} · ${emoAg(a)} ${a.nome} · na hora agora`));atras.slice(-8).forEach(a=>L.push(`🔴 ${a.h} · ${emoAg(a)} ${a.nome} · atrasada`));if(atras.length>8)L.push(`🔴 e mais ${atras.length-8} atrasada${atras.length-8>1?'s':''} mais cedo (veja no app)`);nao.forEach(a=>L.push(`⚠️ ${a.h} · ${emoAg(a)} ${a.nome} · ${a.st}${a.l.dados.obs?' ('+a.l.dados.obs+')':''}`))}
  if(prox.length){sec('🔜 *PRÓXIMAS 2 HORAS*');prox.forEach(a=>L.push(`🕐 ${a.h} · ${emoAg(a)} ${a.nome}`))}
  const md=lt.filter(l=>l.tipo==='med');if(md.length){sec('💊 *REMÉDIOS*');md.forEach(l=>{const m=S.meds.find(x=>x.id===l.dados.mid);L.push(`${l.dados.st==='dado'?'✅':'⚠️'} ${l.dados.hora} · ${m?m.nome+' '+m.dose:'Remédio'} · ${l.dados.st}${l.by?' ('+l.by+')':''}`)})}
  const ml=lt.filter(l=>l.tipo==='agua').reduce((a,l)=>a+(+l.dados.ml||0),0);sec('💧 *HIDRATAÇÃO*');L.push(`${ml} ml registrados${p.metaAgua?' de '+p.metaAgua+' ml (meta)':''}`);
@@ -865,7 +865,7 @@ function enviarSheet(kind){
  ${photoField('Fotos (opcional)')}${audioField('Recado em áudio (opcional)')}
  <div class="row"><button type="button" class="btn acc" data-act="plShare" data-id="${kind}" style="flex:1 1 12rem">Enviar com fotos e áudio</button></div>
  <div class="row"><a class="btn" id="plZap" href="https://wa.me/${tel}" target="_blank" rel="noopener" data-act="plZap" data-id="${kind}" style="flex:1 1 8rem">WhatsApp (só texto)</a><button type="button" class="btn lt" data-act="plCopy" data-id="${kind}" style="flex:1 1 6rem">Copiar</button></div>
- <p class="mut" style="margin:0;font-size:.85rem">"Enviar com fotos e áudio" abre o compartilhamento do celular: escolha o WhatsApp e a conversa. A passagem fica guardada no diário.</p>`;
+ <p class="mut" style="margin:0;font-size:.85rem">"Enviar com fotos e áudio" abre o compartilhamento do celular: escolha o WhatsApp e a conversa. No computador, use "Copiar" e cole na conversa: o WhatsApp do computador estraga os ícones quando a mensagem vem por link. A passagem fica guardada no diário.</p>`;
  onSub=null;openDlg();plSaved=false;
 }
 let plSaved=false;
@@ -962,7 +962,7 @@ const A={
 
 let lastSos=0;
 document.addEventListener('click',e=>{
- const z=e.target.closest('#plZap');if(z){const o=formObj(),fs=[].concat(o.foto||[]).filter(f=>f&&f.size),as=[].concat(o.audio||[]).filter(f=>f&&f.size);z.href=z.href.split('?')[0]+'?text='+encodeURIComponent(msgTxt(z.dataset.id,{obs:o.obs||'',nf:fs.length,na:as.length}));plRegistrar(z.dataset.id);return}
+ const z=e.target.closest('#plZap');if(z){const o=formObj(),fs=[].concat(o.foto||[]).filter(f=>f&&f.size),as=[].concat(o.audio||[]).filter(f=>f&&f.size);const tx=msgTxt(z.dataset.id,{obs:o.obs||'',nf:fs.length,na:as.length});z.href=z.href.split('?')[0]+'?text='+encodeURIComponent(tx);try{navigator.clipboard.writeText(tx).catch(()=>{})}catch(er){}plRegistrar(z.dataset.id);toast('Texto copiado também. Se os ícones chegarem estragados, apague e cole.');return}
  const so=e.target.closest('[data-sos]');
  if(so&&P()&&Date.now()-lastSos>30000){lastSos=Date.now();addLog('nota',{txt:'SOS: '+so.dataset.sos},hm(Date.now()));save()}
  const b=e.target.closest('[data-act]');if(!b)return;

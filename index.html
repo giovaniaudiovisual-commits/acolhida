@@ -371,7 +371,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 /* ---------- topo ---------- */
 const TERMO=()=>S.set.termo==='cliente'?{um:'cliente',Um:'Cliente',a:'o cliente',de:'do cliente'}:{um:'pessoa assistida',Um:'Pessoa assistida',a:'a pessoa assistida',de:'da pessoa assistida'};
 const ini=n=>String(n||'?').replace(/^Exemplo:\s*/,'').split(/\s+/).filter(w=>!/^(dona|seu|sr\.?|sra\.?|de|da|do|dos|das)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-const av=(p,sz=56)=>p&&p.fotoMini?`<img src="${p.fotoMini}" alt="Foto de ${esc(p.nome)}" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--card)">`:`<span aria-hidden="true" style="width:${sz}px;height:${sz}px;border-radius:50%;flex:none;display:inline-grid;place-content:center;background:var(--soft);color:var(--pri);font-weight:900;font-size:${Math.round(sz*.38)}px;border:3px solid var(--card)">${esc(ini(p&&p.nome))}</span>`;
+const av=(p,sz=56)=>{const w=Math.round(sz*.75),r=Math.max(6,Math.round(sz*.12));return p&&p.fotoMini?`<img src="${p.fotoMini}" alt="Foto de ${esc(p.nome)}" style="width:${w}px;height:${sz}px;border-radius:${r}px;object-fit:cover;flex:none;border:2px solid var(--card);box-shadow:0 1px 3px rgb(0 0 0/.15)">`:`<span aria-hidden="true" style="width:${w}px;height:${sz}px;border-radius:${r}px;flex:none;display:inline-grid;place-content:center;background:var(--soft);color:var(--pri);font-weight:900;font-size:${Math.round(sz*.32)}px;border:2px solid var(--card)">${esc(ini(p&&p.nome))}</span>`};
 const normN=n=>String(n||'').replace(/^Exemplo:\s*/i,'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().split(/\s+/).filter(w=>w&&!/^(dona|seu|sr\.?|sra\.?|de|da|do|dos|das|e)$/.test(w));
 function similares(p){if(!p)return [];const a=normN(p.nome);return S.people.filter(x=>x.id!==p.id).filter(x=>{const b=normN(x.nome);return a[0]&&a[0]===b[0]&&(!a[1]||!b[1]||a[1]===b[1])})}
 const mapsUrl=p=>p.geo?`https://www.google.com/maps/search/?api=1&query=${p.geo.lat},${p.geo.lng}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.end||'')}`;
@@ -391,6 +391,19 @@ function confirmSheet(p){
  onSub=null;openDlg();
 }
 function confirmar(p,metodo){confirmados.add(p.id);S.cur=p.id;addLog('chegada',{metodo},null);save();closeSheet();render();toast('Confirmado: '+curto(p.nome))}
+const CR={};
+function cropOpen(file){
+ const img=$('pfImg'),fr=$('pfFrame'),u=URL.createObjectURL(file);
+ img.onload=()=>{$('pfCrop').hidden=false;$('pfBtns').hidden=true;const W=fr.clientWidth,H=fr.clientHeight;Object.assign(CR,{w:img.naturalWidth,h:img.naturalHeight,W,H,s0:Math.max(W/img.naturalWidth,H/img.naturalHeight),z:1,tx:0,ty:0});$('pfZoom').value=1;cropDraw()};
+ img.src=u;
+ if(!fr._b){fr._b=1;let st=null;
+  fr.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,tx:CR.tx,ty:CR.ty};fr.setPointerCapture(e.pointerId);fr.style.cursor='grabbing'});
+  fr.addEventListener('pointermove',e=>{if(!st)return;CR.tx=st.tx+(e.clientX-st.x);CR.ty=st.ty+(e.clientY-st.y);cropDraw()});
+  const end=()=>{st=null;fr.style.cursor='grab'};fr.addEventListener('pointerup',end);fr.addEventListener('pointercancel',end);
+  $('pfZoom').addEventListener('input',e=>{CR.z=+e.target.value;cropDraw()});}
+}
+function cropDraw(){const s=CR.s0*CR.z,mx=Math.max(0,(CR.w*s-CR.W)/2),my=Math.max(0,(CR.h*s-CR.H)/2);CR.tx=Math.max(-mx,Math.min(mx,CR.tx));CR.ty=Math.max(-my,Math.min(my,CR.ty));const L=CR.W/2-CR.w*s/2+CR.tx,T=CR.H/2-CR.h*s/2+CR.ty;$('pfImg').style.transform=`translate(${L}px,${T}px) scale(${s})`;CR.L=L;CR.T=T;CR.s=s}
+function cropOk(){const c=document.createElement('canvas');c.width=300;c.height=400;c.getContext('2d').drawImage($('pfImg'),-CR.L/CR.s,-CR.T/CR.s,CR.W/CR.s,CR.H/CR.s,0,0,300,400);const im=c.toDataURL('image/jpeg',.78);$('dform').fotoMini.value=im;$('pfAv').innerHTML=`<img src="${im}" alt="Foto" style="width:90px;height:120px;border-radius:12px;object-fit:cover">`;$('pfCrop').hidden=true;$('pfBtns').hidden=false;URL.revokeObjectURL($('pfImg').src)}
 function renderWho(){
  const p=P();
  $('who').innerHTML=(p?`<button class="chip on" data-act="trocar" aria-label="Trocar de ${TERMO().um}" style="display:inline-flex;align-items:center;gap:6px;padding-left:5px">${av(p,32)}${esc(similares(p).length?(w=>w.length>1?w[0]+' '+w[w.length-1]:w[0])(String(p.nome).replace(/^Exemplo:\s*/,'').split(/\s+/)):curto(p.nome))} ▾</button>`:`<button class="chip" data-act="addPerson">+ ${TERMO().Um}</button>`)+`<button class="chip" data-act="font" aria-label="Tamanho da letra">Aa</button><button class="sos" data-act="sos" style="border:0">SOS</button>`;
@@ -725,7 +738,7 @@ const somSel=v=>`<label>Som do alarme<div class="row"><select name="som" class="
 function personForm(p){
  const n=!p;p=p||{tipo:'idoso',decubito:0,cont:[]};const c=p.cont||[];
  const inp=(k,l,ph='')=>`<label>${l}<input name="${k}" value="${esc(p[k]||'')}" placeholder="${ph}"></label>`;
- sheet(n?'Nova '+(S.set.termo==='cliente'?'ficha de cliente':'pessoa assistida'):'Editar ficha',`<div class="photo" style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="pfAv">${av(p,96)}</span><b>Foto de identificação</b><span class="mut" style="font-size:.85rem;font-weight:600">Só para reconhecer a pessoa e evitar trocas. Use com autorização da família. Fica só nos celulares de quem cuida.</span><button type="button" class="btn sm" data-act="pfFoto">Tirar foto</button><input type="file" id="pfIn" accept="image/*" capture="environment" hidden><input type="hidden" name="fotoMini" value="${esc(p.fotoMini||'')}"></div>${inp('nome','Nome completo')}
+ sheet(n?'Nova '+(S.set.termo==='cliente'?'ficha de cliente':'pessoa assistida'):'Editar ficha',`<div class="photo" style="display:flex;flex-direction:column;align-items:center;gap:8px"><span id="pfAv">${av(p,120)}</span><b>Foto de identificação (3x4)</b><span class="mut" style="font-size:.85rem;font-weight:600">Só para reconhecer a pessoa e evitar trocas. Use com autorização da família. Fica só nos celulares de quem cuida.</span><div id="pfCrop" hidden style="width:min(100%,270px)"><div id="pfFrame" style="position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:12px;background:#000;touch-action:none;cursor:grab"><img id="pfImg" alt="Ajuste o recorte" style="position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none"><div style="position:absolute;inset:0;border:2px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none;box-shadow:inset 0 0 0 9999px rgba(0,0,0,0)"></div></div><label style="margin-top:8px">Zoom<input type="range" id="pfZoom" min="1" max="4" step="0.01" value="1" style="min-height:44px;padding:0"></label><span class="mut" style="font-size:.82rem;font-weight:600">Arraste a foto com o dedo para enquadrar o rosto.</span><div class="row" style="justify-content:center;margin-top:6px"><button type="button" class="btn ok" data-act="pfCropOk">Usar este recorte</button><button type="button" class="btn lt" data-act="pfCropNo">Cancelar</button></div></div><div class="row" id="pfBtns" style="justify-content:center"><button type="button" class="btn sm" data-act="pfFoto">Tirar foto</button><button type="button" class="btn sm lt" data-act="pfGal">Escolher da galeria</button></div><input type="file" id="pfIn" accept="image/*" capture="environment" hidden><input type="file" id="pfGalIn" accept="image/*" hidden><input type="hidden" name="fotoMini" value="${esc(p.fotoMini||'')}"></div>${inp('nome','Nome completo')}
  <label>Endereço da casa<input name="end" value="${esc(p.end||'')}" placeholder="Rua, número, bairro, cidade"></label><div class="row"><button type="button" class="btn sm lt" data-act="pfGeo">Usar a localização atual (estou na casa)</button><span id="pfGeoT" class="mut" style="font-size:.85rem">${p.geo?'Localização salva ✓':''}</span></div><input type="hidden" name="geo" value="${esc(p.geo?JSON.stringify(p.geo):'')}">
  <label>Tipo<select name="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${p.tipo===k?'selected':''}>${v}</option>`).join('')}</select></label>
  <label>Data de nascimento<input type="date" name="nasc" value="${esc(p.nasc||'')}"></label>
@@ -1011,7 +1024,7 @@ const A={
  cfEnd:v=>{const [x,pid]=v.split('|'),px=S.people.find(y=>y.id===x);if(x===pid){confirmar(px,'endereço escolhido')}else{toast('Este endereço é de '+px.nome+'. Abrindo a ficha certa.');confirmar(px,'endereço escolhido (trocou para a pessoa certa)')}return 1},
  cfGeo:async pid=>{const p=S.people.find(y=>y.id===pid),cand=[p,...similares(p)].filter(x=>x.geo);if(!cand.length){toast('Nenhuma casa com localização salva. Escolha o endereço.');return 1}try{toast('Buscando a localização…');const g=await posAgora();const best=cand.map(x=>({x,d:distM(g,x.geo)})).sort((a,b)=>a.d-b.d)[0];if(best.d<=Math.max(250,g.acc||0)){if(best.x.id!==p.id)toast('Você está na casa de '+best.x.nome+'. Abrindo a ficha certa.');confirmar(best.x,'localização ('+Math.round(best.d)+' m)')}else toast('Nenhuma casa cadastrada perto daqui (a mais próxima está a '+(best.d>1000?(best.d/1000).toFixed(1)+' km':Math.round(best.d)+' m')+'). Escolha o endereço.')}catch(e){toast('Não foi possível usar a localização aqui. Escolha o endereço.')}return 1},
  cfOutra:()=>{closeSheet();trocarSheet();return 1},
- pfFoto:()=>{$('pfIn').click();return 1},
+ pfFoto:()=>{$('pfIn').click();return 1},pfGal:()=>{$('pfGalIn').click();return 1},pfCropOk:()=>{cropOk();return 1},pfCropNo:()=>{$('pfCrop').hidden=true;$('pfBtns').hidden=false;return 1},
  pfGeo:async()=>{try{$('pfGeoT').textContent='Buscando…';const g=await posAgora();$('dform').geo.value=JSON.stringify({lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6)});$('pfGeoT').textContent='Localização salva ✓ (precisão de '+Math.round(g.acc)+' m)'}catch(e){$('pfGeoT').textContent='Não foi possível pegar a localização aqui.'}return 1},trocar:()=>{trocarSheet();return 1},termo:v=>{S.set.termo=v},
  phTake:(v,b)=>{b.closest('[data-phb]').querySelector('input[type=file]').click();return 1},
  phOk:(v,b)=>{const box=b.closest('[data-phb]');if(box._pend)box._files=(box._files||[]).concat(box._pend);box._pend=null;box.querySelector('.php').hidden=true;box.querySelector('.pht').hidden=false;phRender(box);return 1},
@@ -1069,7 +1082,7 @@ document.addEventListener('click',e=>{
  if(!r){save();render()}
 });
 $('dform').addEventListener('submit',async e=>{
- e.preventDefault();if(REC){toast('Toque em Parar antes de salvar');return}if([...$('dform').querySelectorAll('[data-phb]')].some(b=>b._pend)){toast('Toque em "Usar esta foto" ou "Tirar de novo" antes de salvar');return}if(!onSub){closeSheet();return}
+ e.preventDefault();if(REC){toast('Toque em Parar antes de salvar');return}if($('pfCrop')&&!$('pfCrop').hidden)cropOk();if([...$('dform').querySelectorAll('[data-phb]')].some(b=>b._pend)){toast('Toque em "Usar esta foto" ou "Tirar de novo" antes de salvar');return}if(!onSub){closeSheet();return}
  const btn=$('dform').querySelector('[type=submit]');if(btn){btn.disabled=true;btn.textContent='Salvando…'}
  let r;try{r=await onSub(formObj())}catch(err){r=false;toast('Não deu para salvar')}
  if(r===false){if(btn){btn.disabled=false;btn.textContent='Salvar'}return}
@@ -1078,7 +1091,7 @@ $('dform').addEventListener('submit',async e=>{
 document.addEventListener('change',async e=>{
  const t=e.target;
  if(t.name==='dieta'&&t.closest('label')){t.closest('label').querySelectorAll('[data-dp]').forEach(x=>x.hidden=x.dataset.dp!==t.value);hydrate();return}
- if(t.id==='pfIn'&&t.files&&t.files[0]){try{const im=await (async f=>{const u=URL.createObjectURL(f),i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});const z=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=220;c.getContext('2d').drawImage(i,(i.width-z)/2,(i.height-z)/2,z,z,0,0,220,220);URL.revokeObjectURL(u);return c.toDataURL('image/jpeg',.72)})(t.files[0]);$('dform').fotoMini.value=im;$('pfAv').innerHTML=`<img src="${im}" alt="Foto" style="width:96px;height:96px;border-radius:50%;object-fit:cover">`}catch(err){toast('Não deu para usar essa foto')}t.value='';return}
+ if((t.id==='pfIn'||t.id==='pfGalIn')&&t.files&&t.files[0]){cropOpen(t.files[0]);t.value='';return}
  if(t.type==='file'&&t.closest('[data-phb]')){const box=t.closest('[data-phb]'),f=t.files&&t.files[0];t.value='';if(!f)return;box._pend=f;const pv=box.querySelector('.php');pv.querySelector('img').src=URL.createObjectURL(f);pv.hidden=false;box.querySelector('.pht').hidden=true;return}
  if(t.name==='audio'&&t.closest('[data-rec]')&&t.files&&t.files[0]){const box=t.closest('[data-rec]'),a=box.querySelector('.rec-a');a.src=URL.createObjectURL(t.files[0]);a.hidden=false;box.querySelector('.rec-d').hidden=false;return}
  if(t.dataset.learn){S.learn[t.dataset.learn]=t.checked;save();render()}

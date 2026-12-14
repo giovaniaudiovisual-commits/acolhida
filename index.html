@@ -101,7 +101,7 @@ details>summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(-
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border-radius:16px;min-height:48px;padding:.3rem .9rem;font-weight:800}
 
-body.ro [data-act=addMed],body.ro [data-act=editMed],body.ro [data-act=addRot],body.ro [data-act=editRot],body.ro [data-act=rotPadrao],body.ro [data-act=addEst],body.ro [data-act=editEst],body.ro [data-act=estPadrao],body.ro [data-act=addTur],body.ro [data-act=editTur],body.ro [data-act=editPerson],body.ro [data-act=delPerson],body.ro [data-act=editFam],body.ro [data-act=addPasso],body.ro [data-act=editPasso],body.ro [data-act=convite]{display:none!important}
+body.ro [data-act=addDieta],body.ro [data-act=editDieta],body.ro [data-act=addMed],body.ro [data-act=editMed],body.ro [data-act=addRot],body.ro [data-act=editRot],body.ro [data-act=rotPadrao],body.ro [data-act=addEst],body.ro [data-act=editEst],body.ro [data-act=estPadrao],body.ro [data-act=addTur],body.ro [data-act=editTur],body.ro [data-act=editPerson],body.ro [data-act=delPerson],body.ro [data-act=editFam],body.ro [data-act=addPasso],body.ro [data-act=editPasso],body.ro [data-act=convite]{display:none!important}
 body:not(.ro) .so-usuario{display:none!important}body.ro .so-admin{display:none!important}
 .glass,nav.tabs,.seg button,.filters button,.chip{background:color-mix(in srgb,var(--card) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 50%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 -1px 0 rgb(0 0 0/.04),0 6px 20px rgb(0 0 0/.08)}
 :root.t-marinho :is(nav.tabs,.seg button,.filters button),:root.t-escuro :is(nav.tabs,.seg button,.filters button){border-color:rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 6px 20px rgb(0 0 0/.3)}
@@ -162,7 +162,7 @@ header.top .topbar{justify-content:space-between}
 <script>
 {
 const K='cuidarmais_v1';
-const blank=()=>({people:[],cur:null,meds:[],rot:[],logs:[],docs:[],est:[],tur:[],passos:[],learn:{},fam:{admin:{},mem:[]},set:{fs:19,tema:'acolhida'}});
+const blank=()=>({people:[],cur:null,meds:[],rot:[],logs:[],docs:[],est:[],tur:[],passos:[],dietas:[],learn:{},fam:{admin:{},mem:[]},set:{fs:19,tema:'acolhida'}});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.people)){S=Object.assign(blank(),d);S.set=Object.assign(blank().set,d.set||{});S.fam=Object.assign(blank().fam,d.fam||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Memória do celular cheia: faça backup')}};
@@ -177,7 +177,7 @@ const curto=n=>{const w=String(n).replace(/^Exemplo:\s*/,'').split(' ');return /
 const P=()=>S.people.find(p=>p.id===S.cur)||S.people[0]||null;
 const $=id=>document.getElementById(id);
 const ED=()=>{const p=P();return !p||p.papel!=='usuario'};
-const ADMIN=new Set(['addMed','editMed','delMed','addRot','editRot','delRot','rotPadrao','addEst','editEst','delEst','estPadrao','addTur','editTur','delTur','editPerson','delPerson','editFam','addPasso','editPasso','delPasso','convite']);
+const ADMIN=new Set(['addDieta','editDieta','delDieta','addMed','editMed','delMed','addRot','editRot','delRot','rotPadrao','addEst','editEst','delEst','estPadrao','addTur','editTur','delTur','editPerson','delPerson','editFam','addPasso','editPasso','delPasso','convite']);
 const LINK='https://acolhidaapp.com.br/';
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t))));
@@ -261,6 +261,37 @@ const RT={banho:['Banho','higiene'],posicao:['Mudar de posição','decubito'],se
 const SONS={suave:'Suave',sino:'Sino',alerta:'Alerta',urgente:'Urgente'};
 const DOCT_OLD=['Receita','Visita EMAD / atenção domiciliar','Visita médica','Enfermagem','Fisioterapia / fono','Exame','Laudo / relatório','Observação do prontuário','Outro documento'];
 
+const DTIPOS=['Enteral industrializada (sonda)','Dieta caseira','Suplemento','Espessante','Outro'];
+const CONS=['Muito dura (bolinhas)','Dura / ressecada','Normal (macia e formada)','Mole / pastosa','Líquida (diarreia)'];
+const CONSc=['#b5541a','#d9a520','#2f6b4f','#d9a520','#D65A31'];
+const FCOR=['Marrom','Amarelada','Esverdeada','Clara / esbranquiçada','Escura / preta','Com sangue'];
+const UCOR=['Clara','Amarelo claro','Amarelo escuro','Escura / cor de chá','Avermelhada','Turva'];
+function elimFlags(d){const f=[];if(/preta|sangue/i.test(d.fcor||''))f.push('fezes '+String(d.fcor).toLowerCase());if(/Avermelhada/.test(d.ucor||''))f.push('urina avermelhada');if(/Líquida/.test(d.cons||''))f.push('diarreia: atenção à hidratação');if(/Escura/.test(d.ucor||''))f.push('urina escura: pode ser pouca água');return f}
+const dietasDe=p=>S.dietas.filter(x=>x.pid===p.id);
+function dietSel(d){const p=P(),ds=dietasDe(p).filter(x=>x.ativa!==false);if(!ds.length)return '';const last=S.logs.filter(l=>l.pid===p.id&&l.tipo==='refeicao'&&l.dados.dieta).sort((a,b)=>b.t-a.t)[0];const sel=d.dieta||(last&&last.dados.dieta)||'';return `<label>Qual dieta / suplemento<select name="dieta"><option value="">Não informar</option>${ds.map(x=>`<option value="${x.id}" ${sel===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>`}
+const dietNome=id=>(S.dietas.find(x=>x.id===id)||{}).nome||'';
+function dietIndex(p,dias=30){
+ const f0=Date.now()-dias*864e5,L=S.logs.filter(l=>l.pid===p.id&&!l.anulado);
+ const meals=L.filter(l=>l.tipo==='refeicao'&&l.dados.dieta),stools=L.filter(l=>l.tipo==='elim'&&l.t>=f0&&l.dados.cons);
+ const R={};
+ stools.forEach(s=>{const w=meals.filter(m=>m.t<=s.t&&m.t>=s.t-48*36e5),c={};w.forEach(m=>c[m.dados.dieta]=(c[m.dados.dieta]||0)+1);const dom=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(!dom)return;const r=R[dom[0]]=R[dom[0]]||{n:0,c:[0,0,0,0,0]};r.n++;r.c[CONS.indexOf(s.dados.cons)]++});
+ const diasUso={};meals.filter(m=>m.t>=f0).forEach(m=>{(diasUso[m.dados.dieta]=diasUso[m.dados.dieta]||new Set()).add(dkey(m.t))});
+ return dietasDe(p).map(d=>({d,r:R[d.id]||{n:0,c:[0,0,0,0,0]},dias:diasUso[d.id]?diasUso[d.id].size:0})).filter(x=>x.r.n||x.dias);
+}
+function dietIndexHtml(p,dias=30){
+ const ix=dietIndex(p,dias);if(!ix.length)return '<p class="mut" style="margin:0">Ainda não há registros suficientes. Ao registrar a refeição, escolha a dieta; ao trocar fralda com fezes, marque a consistência.</p>';
+ return ix.map(({d,r,dias:du})=>{const pct=i=>r.n?Math.round(r.c[i]/r.n*100):0,dura=r.c[0]+r.c[1],mole=r.c[3]+r.c[4],tend=!r.n?'sem evacuações registradas ainda':dura/r.n>=.5?'tendência a fezes mais duras (ressecamento)':mole/r.n>=.5?'tendência a fezes mais moles':'fezes na maior parte normais';
+  return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(d.nome)}</b><span class="mut" style="font-size:.85rem">${esc(d.tipo)} · usada em ${du} dia${du==1?'':'s'}</span></div>
+  ${r.n?`<div style="display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0;background:var(--soft)">${r.c.map((v,i)=>v?`<span title="${CONS[i]}: ${v}" style="width:${v/r.n*100}%;background:${CONSc[i]}"></span>`:'').join('')}</div><span style="font-size:.88rem">${r.n} evacuaç${r.n==1?'ão':'ões'} depois dela: ${CONS.map((c,i)=>r.c[i]?`${c.split(' (')[0].toLowerCase()} ${pct(i)}%`:'').filter(Boolean).join(' · ')}</span><br>`:''}<b style="font-size:.9rem;color:${dura/(r.n||1)>=.5||mole/(r.n||1)>=.5?'var(--acc)':'var(--ok)'}">${tend}</b></div>`}).join('')+`<p class="mut" style="font-size:.82rem;margin:8px 0 0">Cada evacuação é ligada à dieta mais usada nas 48 horas antes dela. É só um índice de acompanhamento, não é diagnóstico: o intestino depende de muitas coisas (água, remédios, movimento). Leve para o nutricionista ou o médico.</p>`;
+}
+function dietaForm(x){
+ const n=!x;x=x||{tipo:DTIPOS[0],ativa:true};
+ sheet(n?'Nova dieta':'Editar dieta',`<label>Nome<input name="nome" value="${esc(x.nome||'')}" placeholder="ex.: Dieta enteral A, Sopa batida, Suplemento B"></label><label>Tipo<select name="tipo">${DTIPOS.map(o=>`<option ${x.tipo===o?'selected':''}>${o}</option>`).join('')}</select></label><div class="g2"><label>Marca / receita<input name="marca" value="${esc(x.marca||'')}"></label><label>Porção / volume<input name="porcao" value="${esc(x.porcao||'')}" placeholder="300 ml, 1 copo…"></label></div><label>Como preparar / observações<textarea name="obs" rows="3">${esc(x.obs||'')}</textarea></label><label>Quem orientou<input name="orient" value="${esc(x.orient||'')}" placeholder="nutricionista, EMAD…"></label><div class="opts"><label><input type="checkbox" name="ativa" value="1" ${x.ativa!==false?'checked':''}>Em uso</label></div><p class="mut" style="margin:0;font-size:.85rem">Dieta e quantidade são sempre definidas pela equipe de saúde.</p>`,o=>{
+  if(!String(o.nome||'').trim()){toast('Informe o nome');return false}
+  const q=n?{id:uid(),pid:P().id}:x;Object.assign(q,{nome:o.nome.trim(),tipo:o.tipo,marca:o.marca,porcao:o.porcao,obs:o.obs,orient:o.orient,ativa:!!o.ativa});if(n)S.dietas.push(q);
+ },n?'':`<button type="button" class="btn lt" data-act="delDieta" data-id="${x.id}">Excluir</button>`);
+}
+function semEvac(p){const u=S.logs.filter(l=>l.pid===p.id&&!l.anulado&&l.tipo==='elim'&&[].concat(l.dados.tp||[]).some(x=>/fezes/i.test(x))).sort((a,b)=>b.t-a.t)[0];if(!u)return null;return Math.floor((Date.now()-u.t)/864e5)}
 const MED=[['visita','Visita EMAD / atenção domiciliar'],['visita','Visita médica'],['visita','Enfermagem'],['visita','Fisioterapia / fono / nutrição'],['saida','Saída: SAMU, hospital, UPA'],['proc','Sonda, dispositivo ou procedimento'],['doc','Receita'],['doc','Declaração / atestado'],['doc','Exame'],['doc','Laudo / relatório'],['doc','Outro documento']];
 const medCat=t=>{const m=MED.find(x=>x[1]===t);return m?m[0]:'doc'};
 const DISP=['Sonda de alimentação (nasoenteral / gastrostomia)','Sonda vesical','Traqueostomia','Oxigênio','Curativo','Acesso venoso','Colchão / cama especial','Outro'];
@@ -279,8 +310,12 @@ const photoField=(lbl='Fotos (opcional)',req)=>`<div class="photo phb" data-phb 
 function phRender(box){const fs=box._files||[];box.querySelector('.phl').innerHTML=fs.length?`<div class="thumbs" style="justify-content:center">${fs.map((f,i)=>`<span style="position:relative;display:inline-block"><img src="${URL.createObjectURL(f)}" alt="Foto ${i+1}" data-act="phZoom" data-id="${i}"><button type="button" class="phx" data-act="phDel" data-id="${i}" aria-label="Apagar foto ${i+1}">×</button></span>`).join('')}</div><span class="mut" style="font-size:.85rem;font-weight:700">${fs.length} foto${fs.length>1?'s':''} pronta${fs.length>1?'s':''} para salvar</span>`:'';box.querySelector('.pht').textContent=fs.length?'Tirar outra foto':'Tirar foto'}
 const FORMS={
  agua:d=>`${radios('ml',['100','150','200','300'],2)}<label>Outra quantidade (ml)<input name="mlx" type="number" inputmode="numeric" value="${esc(d.ml||'')}"></label><b>Via</b>${radios('via',['Pela boca','Por sonda','Gelatina / alimento'],d.via==='Por sonda'?1:0)}`,
- refeicao:d=>`<label>Refeição<select name="ref">${['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar','Ceia','Dieta por sonda'].map(o=>`<option ${d.ref===o?'selected':''}>${o}</option>`).join('')}</select></label><label>Quantidade (ml, se for sonda)<input name="ml" type="number" inputmode="numeric" value="${esc(d.ml||'')}"></label><b>Quanto aceitou</b>${radios('ac',['Tudo','Metade','Pouco','Recusou'])}<div class="opts"><label><input type="checkbox" name="eng" value="1">Tossiu, engasgou ou vomitou</label><label><input type="checkbox" name="cab" value="1" ${d.ref==='Dieta por sonda'?'checked':''}>Cabeceira elevada</label></div><label>Observação<input name="obs"></label>`,
- elim:()=>`${checks('tp',['Urina','Fezes','Fralda molhada','Fralda com fezes','Bolsa de colostomia esvaziada'],0)}<label>Aspecto / observação<input name="obs" placeholder="cor, cheiro, quantidade, dor"></label>`,
+ refeicao:d=>`${dietSel(d)}<label>Refeição<select name="ref">${['Café da manhã','Lanche da manhã','Almoço','Lanche da tarde','Jantar','Ceia','Dieta por sonda'].map(o=>`<option ${d.ref===o?'selected':''}>${o}</option>`).join('')}</select></label><label>Quantidade (ml, se for sonda)<input name="ml" type="number" inputmode="numeric" value="${esc(d.ml||'')}"></label><b>Quanto aceitou</b>${radios('ac',['Tudo','Metade','Pouco','Recusou'])}<div class="opts"><label><input type="checkbox" name="eng" value="1">Tossiu, engasgou ou vomitou</label><label><input type="checkbox" name="cab" value="1" ${d.ref==='Dieta por sonda'?'checked':''}>Cabeceira elevada</label></div><label>Observação<input name="obs"></label>`,
+ elim:()=>`${checks('tp',['Urina','Fezes','Fralda molhada','Fralda com fezes','Bolsa de colostomia esvaziada'],0)}
+ <details class="card" style="padding-block:2px"><summary>Se teve fezes: como estavam?</summary><b>Consistência</b>${radios('cons',CONS,-1)}<label>Cor<select name="fcor"><option value="">Não observei</option>${FCOR.map(o=>`<option>${o}</option>`).join('')}</select></label><b>Quantidade</b>${radios('fqtd',['Pouca','Normal','Muita'],-1)}</details>
+ <details class="card" style="padding-block:2px"><summary>Se teve urina: como estava?</summary><label>Cor<select name="ucor"><option value="">Não observei</option>${UCOR.map(o=>`<option>${o}</option>`).join('')}</select></label><div class="opts"><label><input type="checkbox" name="ucheiro" value="1">Cheiro forte</label><label><input type="checkbox" name="udor" value="1">Sinal de dor ao urinar</label></div></details>
+ <label>Observação<input name="obs" placeholder="algo diferente que notou"></label>`,
+
  vitais:()=>`<div class="g2"><label>Pressão máxima<input name="ps" type="number" inputmode="numeric" placeholder="120"></label><label>Pressão mínima<input name="pd" type="number" inputmode="numeric" placeholder="80"></label></div><div class="g2"><label>Batimentos<input name="fc" type="number" inputmode="numeric"></label><label>Temperatura °C<input name="tc" type="number" inputmode="decimal" step="0.1"></label></div><div class="g2"><label>Saturação %<input name="sat" type="number" inputmode="numeric"></label><label>Glicemia<input name="gl" type="number" inputmode="numeric"></label></div><p class="mut" style="margin:0;font-size:.9rem">Preencha só o que mediu e está treinado para medir.</p>`,
  decubito:()=>`<b>Nova posição</b>${radios('pos',POS,nextPos())}<b>Pele</b>${radios('pele',['Sem alteração','Vermelhidão','Ferida / bolha'])}<label>Local da alteração<input name="loc" placeholder="calcanhar, cóccix, quadril…"></label>`,
  higiene:d=>checks('tp',['Banho no chuveiro','Banho no leito','Higiene íntima','Higiene bucal / prótese','Troca de roupa','Troca de roupa de cama','Hidratação da pele','Unhas / cabelo'],d.sel??-1)+`<label>Observação<input name="obs"></label>`,
@@ -293,8 +328,9 @@ function resumo(l){
  const d=l.dados||{};
  switch(l.tipo){
   case 'agua':return d.ml+' ml ('+(d.via||'')+')';
-  case 'refeicao':return d.ref+(d.ml?' '+d.ml+' ml':'')+': aceitou '+String(d.ac||'').toLowerCase()+(d.eng?' · tossiu/engasgou/vomitou':'')+(d.obs?' · '+d.obs:'');
-  case 'elim':case 'higiene':return (d.tp||[]).join(', ')+(d.obs?' · '+d.obs:'');
+  case 'refeicao':return (d.dieta&&dietNome(d.dieta)?dietNome(d.dieta)+' · ':'')+d.ref+(d.ml?' '+d.ml+' ml':'')+': aceitou '+String(d.ac||'').toLowerCase()+(d.eng?' · tossiu/engasgou/vomitou':'')+(d.obs?' · '+d.obs:'');
+  case 'elim':return [].concat(d.tp||[]).join(', ')+(d.cons?' · fezes '+d.cons.toLowerCase():'')+(d.fcor?', '+d.fcor.toLowerCase():'')+(d.fqtd?', '+d.fqtd.toLowerCase():'')+(d.ucor?' · urina '+d.ucor.toLowerCase():'')+(d.ucheiro?', cheiro forte':'')+(d.udor?', dor ao urinar':'')+(d.obs?' · '+d.obs:'');
+  case 'higiene':return (d.tp||[]).join(', ')+(d.obs?' · '+d.obs:'');
   case 'vitais':return vitTxt(d);
   case 'decubito':return d.pos+' · pele: '+String(d.pele||'').toLowerCase()+(d.loc?' ('+d.loc+')':'');
   case 'humor':return (d.tp||[]).join(', ')+(d.dur?' · '+d.dur+' min':'')+(d.gat?' · antes: '+d.gat:'')+(d.aj?' · ajudou: '+d.aj:'');
@@ -388,6 +424,7 @@ V.hoje=()=>{
  return hero+`<div class="wrap">
  ${(()=>{const sa=saidaAberta(p);return sa?`<div class="alert" style="margin:0 0 14px">${esc(sa.dest||'Fora de casa')} desde ${dbr(sa.data)}. <button class="btn sm wh" data-act="voltou" data-id="${sa.id}">Registrar volta</button></div>`:''})()}
  <section class="blk card row" style="padding:10px 14px"><div class="sp"><span class="mut">Cuidando agora${qa?' (turno até '+qa.fim+')':''}</span><br><b style="font-size:1.15rem">${esc(S.set.by||(qa&&qa.quem)||'Toque para dizer quem é')}</b></div><button class="btn sm lt" data-act="quem">Trocar</button><button class="btn sm" data-act="chegada">Confirmar chegada</button></section>
+ ${(()=>{const se=semEvac(p);return se!=null&&se>=3?`<div class="alert" style="margin:0 0 14px">Sem evacuação registrada há ${se} dias. Avise a equipe de saúde.</div>`:''})()}
  ${ac.length?`<section class="blk card" style="border-color:var(--acc)"><b class="flag">Acabando:</b> ${ac.map(i=>esc(i.nome)+' ('+(+i.qtd||0)+' '+esc(i.un||'')+')').join(', ')} <button class="btn sm acc" data-act="compras" style="margin-top:8px">Lista de compras</button></section>`:''}
  <section class="blk"><div class="sec-h"><h2>Agenda de hoje</h2><span class="mut">${feitos} de ${ag.length} feitos</span></div>
  ${ag.length?`<div class="list">${prox.map(agRow).join('')}${ag.filter(a=>a.l).map(agRow).join('')}</div>`:`<div class="card empty"><p class="mut">Nada agendado ainda.</p><div class="row" style="justify-content:center"><button class="btn" data-act="addMed">+ Remédio</button><button class="btn" data-act="addRot">+ Rotina</button></div></div>`}</section>
@@ -414,7 +451,7 @@ let atab='rem';
 const USOS={'':'Não descontar sozinho',fralda:'A cada troca de fralda',higiene:'A cada higiene',banho:'A cada banho',sonda:'A cada dieta por sonda'};
 V.agenda=()=>{
  const p=P();if(!p)return V.hoje();
- const seg=`<div class="seg" style="margin-bottom:14px">${[['rem','Remédios'],['rot','Rotinas'],['est','Estoque'],['tur','Turnos']].map(([k,n])=>`<button class="${atab===k?'on':''}" data-act="atab" data-id="${k}">${n}</button>`).join('')}</div>`;
+ const seg=`<div class="seg" style="margin-bottom:14px">${[['rem','Remédios'],['rot','Rotinas'],['dieta','Dietas'],['est','Estoque'],['tur','Turnos']].map(([k,n])=>`<button class="${atab===k?'on':''}" data-act="atab" data-id="${k}">${n}</button>`).join('')}</div>`;
  let b='';
  if(atab==='rem'){
   const ms=S.meds.filter(m=>m.pid===p.id);
@@ -425,6 +462,11 @@ V.agenda=()=>{
   const rs=S.rot.filter(r=>r.pid===p.id);
   b=`<div class="sec-h"><span class="mut">Banho, virar, sentar, dieta, água</span><button class="btn" data-act="addRot">+ Rotina</button></div>
   ${rs.length?`<div class="list">${rs.map(r=>`<div class="item">${ic(RT[r.t][1])}<div class="d"><b>${esc(r.nome||RT[r.t][0])}</b><br><span class="mut">${r.horas.join(' · ')} · som ${SONS[r.som||'sino']}${r.foto?' · pede foto':''}${r.quem?' · '+esc(r.quem):''}</span>${r.obs?'<br>'+esc(r.obs):''}</div><button class="btn sm lt" data-act="editRot" data-id="${r.id}">Editar</button></div>`).join('')}</div>`:`<div class="card empty"><p class="mut">Monte a rotina do dia.</p><button class="btn lt" data-act="rotPadrao">Criar rotina sugerida</button></div>`}`;
+ }else if(atab==='dieta'){
+  const ds=dietasDe(p),se=semEvac(p);
+  b=`<div class="sec-h"><span class="mut">Enteral, caseira, suplementos</span><button class="btn" data-act="addDieta">+ Dieta</button></div>
+  ${ds.length?`<div class="list">${ds.map(x=>`<div class="item${x.ativa===false?' done':''}"><div class="d"><b>${esc(x.nome)}</b> ${x.ativa===false?'<span class="tag">fora de uso</span>':''}<br><span class="mut">${esc(x.tipo)}${x.marca?' · '+esc(x.marca):''}${x.porcao?' · '+esc(x.porcao):''}${x.orient?' · orientado por '+esc(x.orient):''}</span>${x.obs?'<br>'+esc(x.obs):''}</div><button class="btn sm lt" data-act="editDieta" data-id="${x.id}">Editar</button></div>`).join('')}</div>`:`<div class="card empty mut">Cadastre as dietas e suplementos usados. Depois, ao registrar cada refeição, escolha qual foi.</div>`}
+  <section class="blk card" style="margin-top:16px"><h3 style="margin-bottom:6px">Intestino × dieta (últimos 30 dias)</h3>${se!=null&&se>=3?`<div class="alert" style="margin:0 0 8px">Sem evacuação registrada há ${se} dias. Avise a equipe de saúde.</div>`:''}${dietIndexHtml(p,30)}</section>`;
  }else if(atab==='est'){
   const es=S.est.filter(i=>i.pid===p.id),ac=acabando(p);
   b=`<div class="sec-h"><span class="mut">Fraldas, luvas, dieta e materiais</span><button class="btn" data-act="addEst">+ Item</button></div>
@@ -474,6 +516,7 @@ function relatorioView(p){
   ${sec('Remédios em uso e o que foi dado',T(['Remédio','Doses dadas','Não dadas (quando e por quê)'],medRows,'stack'))}
   ${sec(`Sinais vitais (${vit.length} medição${vit.length==1?'':'ões'})`,`<p class="mut" style="margin:0 0 6px">Pressão máx.: ${est('ps','mmHg')} · Batimentos: ${est('fc','bpm')} · Temperatura: ${est('tc','°C')} · Saturação: ${est('sat','%')} · Glicemia: ${est('gl','mg/dL')}</p>`+T(['Quando','Pressão','Bpm','°C','Sat %','Glic','Alerta'],vitRows,'stack'))}
   ${sec('Hidratação, alimentação e eliminações por dia',`<p class="mut" style="margin:0 0 6px">Água: média de ${Math.round(totAg/dd)} ml/dia${p.metaAgua?' (meta '+p.metaAgua+' ml)':''} · Última evacuação: ${ultEv?dbr(dkey(ultEv.t))+' '+hm(ultEv.t)+' (há '+Math.floor((Date.now()-ultEv.t)/864e5)+' dia(s))':'não registrada'}${eng.length?' · <b class="flag">Tosse/engasgo ao comer: '+eng.length+'x</b>':''}</p><div class="scroll">`+T(['Dia','Água boca (ml)','Água sonda (ml)','Dieta sonda (ml)','Refeições (aceitação)','Fraldas','Evac.','Mud. posição'],dia)+'</div>')}
+  ${(()=>{const st=L.filter(l=>l.tipo==='elim'&&l.dados.cons),ur=L.filter(l=>l.tipo==='elim'&&l.dados.ucor),fl=L.filter(l=>l.tipo==='elim'&&elimFlags(l.dados).length);if(!st.length&&!ur.length&&!dietasDe(p).length)return '';const cc=CONS.map(c=>st.filter(l=>l.dados.cons===c).length);return sec('Intestino, urina e dietas',`${st.length?`<p style="margin:0 0 4px">Fezes (${st.length} registro${st.length==1?'':'s'} com consistência): ${CONS.map((c,i)=>cc[i]?c.split(' (')[0].toLowerCase()+' '+cc[i]+'x':'').filter(Boolean).join(' · ')}</p>`:''}${ur.length?`<p style="margin:0 0 4px">Urina: ${[...new Set(ur.map(l=>l.dados.ucor))].map(c=>c.toLowerCase()+' '+ur.filter(l=>l.dados.ucor===c).length+'x').join(' · ')}${ur.some(l=>l.dados.ucheiro)?' · cheiro forte '+ur.filter(l=>l.dados.ucheiro).length+'x':''}</p>`:''}${fl.length?`<ul>${fl.map(l=>`<li class="flag">${dbr(dkey(l.t))} ${hm(l.t)}: ${elimFlags(l.dados).join(', ')}</li>`).join('')}</ul>`:''}${dietasDe(p).length?`<p style="margin:8px 0 4px"><b>Dietas cadastradas:</b> ${dietasDe(p).map(x=>esc(x.nome)+' ('+esc(x.tipo)+(x.porcao?', '+esc(x.porcao):'')+(x.ativa===false?', fora de uso':'')+')').join('; ')}</p>${dietIndexHtml(p,Math.max(n,7))}`:''}`)})()}
   ${peleRows.length?sec('Pele e feridas',T(['Local','Evolução','Agora'],peleRows,'stack')):''}
   ${oc.length?sec('Ocorrências',`<ul>${oc.map(l=>`<li>${dbr(dkey(l.t))} ${hm(l.t)} · ${QN[l.tipo]}: ${esc(resumo(l))}</li>`).join('')}</ul>`):''}
   ${med.length?sec('Área médica no período',`<ul>${med.map(d=>`<li>${dbr(d.data)} · ${esc(d.tipo)}${d.dest?' ('+esc(d.dest)+(d.volta?', voltou '+dbr(d.volta):', ainda fora')+')':''}${d.disp?': '+esc(d.disp)+' '+esc(d.acao):''}${d.prof?' · '+esc(d.prof):''}${d.desc?' · '+esc(d.desc):''}</li>`).join('')}</ul>`):''}
@@ -817,6 +860,8 @@ function logForm(k,pre={}){
   else{d={...o};delete d.hora;delete d.foto;delete d.audio;if(d.tp!==undefined)d.tp=[].concat(d.tp)}
   if(pre.rid){d.rid=pre.rid;d.hora=pre.hora}
   addLog(k,d,o.hora,await savePhotos(files),await saveAudio(afiles));
+  if(k==='elim'&&d.cons&&!d.tp.some(x=>/fezes/i.test(x)))d.tp.push('Fezes');
+  if(k==='elim'){const f=elimFlags(d);if(f.length)setTimeout(()=>toast('Atenção: '+f.join(', ')+'. Avise a equipe de saúde.'),300)}
   if(k==='vitais'){const f=vitFlags(d);if(f.length)setTimeout(()=>toast('Atenção: '+f.join(', ')+'. Avise a equipe.'),300)}
  });
 }
@@ -949,6 +994,8 @@ function exemplo(){
  S.est.forEach(i=>{if(i.pid===id){i.preco={'Fraldas':2.4,'Luvas descartáveis':0.6,'Dieta enteral':38,'Lenço umedecido':9.9,'Pomada para assaduras':24}[i.nome]||0;if(i.nome==='Luvas descartáveis'||i.nome==='Dieta enteral')i.cons=[...Array(i.nome==='Dieta enteral'?24:40)].map((_,k)=>[now-k*7*36e5,1]);if(i.nome==='Pomada para assaduras')i.cons=[[now-5*864e5,1]]}});
  [[9,'Vermelhidão',2],[6,'Ferida aberta',1.5],[3,'Cicatrizando',1],[1,'Cicatrizando',0.6]].forEach(([dd,asp,tam])=>S.logs.push({id:uid(),pid:id,t:now-dd*864e5,tipo:'pele',dados:{loc:'Cóccix / sacro',asp,tam,cur:'curativo trocado'},by:'Exemplo',fotos:[],audios:[]}));
  S.docs.push({id:uid(),pid:id,t:now,tipo:'Sonda, dispositivo ou procedimento',data:dkey(now-11*864e5),disp:DISP[0],acao:'colocada',prof:'Hospital (exemplo)',desc:'',fotos:[],audios:[]},{id:uid(),pid:id,t:now,tipo:'Visita EMAD / atenção domiciliar',data:dkey(now-4*864e5),prof:'Enfermeira da EMAD (exemplo)',desc:'Orientou trocar o curativo a cada 2 dias.',fotos:[],audios:[]},{id:uid(),pid:id,t:now,tipo:'Saída: SAMU, hospital, UPA',data:dkey(now-14*864e5),volta:dkey(now-11*864e5),dest:'Hospital',prof:'',desc:'Internação para colocar a sonda (exemplo).',fotos:[],audios:[]});
+ const dA={id:uid(),pid:id,nome:'Dieta enteral A (exemplo)',tipo:DTIPOS[0],porcao:'300 ml',ativa:true},dB={id:uid(),pid:id,nome:'Dieta enteral B (exemplo)',tipo:DTIPOS[0],porcao:'300 ml',ativa:true},dC={id:uid(),pid:id,nome:'Sopa batida caseira (exemplo)',tipo:DTIPOS[1],porcao:'250 ml',ativa:true};S.dietas.push(dA,dB,dC);
+ for(let d=20;d>=1;d--){const di=d>13?dA:d>6?dB:dC;for(const hh of [8,13,19])S.logs.push({id:uid(),pid:id,t:now-d*864e5+(hh-12)*36e5,tipo:'refeicao',dados:{ref:'Dieta por sonda',ml:'300',ac:'Tudo',dieta:di.id},by:'Exemplo',fotos:[],audios:[]});if(d%2===0||di===dC){const cons=di===dA?CONS[2]:di===dB?(d%4?CONS[1]:CONS[0]):(d%3?CONS[3]:CONS[4]);S.logs.push({id:uid(),pid:id,t:now-d*864e5+3*36e5,tipo:'elim',dados:{tp:['Fralda com fezes'],cons,fcor:'Marrom',ucor:'Amarelo claro'},by:'Exemplo',fotos:[],audios:[]})}}
  S.passos.push({id:uid(),pid:id,n:'Banho da Dona Lurdes (exemplo)',p:['Ligar o aquecedor do banheiro 10 minutos antes.','A cadeira de banho fica atrás da porta.','Ela gosta de ouvir rádio durante o banho.','Lavar o cabelo só às terças e sextas.','Secar bem entre os dedos dos pés e passar hidratante.'],url:'',por:'Exemplo'});
  S.tur.push({id:uid(),pid:id,quem:'Filha (exemplo)',ini:'07:00',fim:'19:00'},{id:uid(),pid:id,quem:'Cuidadora noturna (exemplo)',ini:'19:00',fim:'07:00'});
  const L=(dt,tipo,d)=>S.logs.push({id:uid(),pid:id,t:now-dt,tipo,dados:d,by:'Exemplo',fotos:[]});
@@ -975,7 +1022,7 @@ const A={
  recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0)},avaliar:()=>{avalForm();return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},enviarReg:()=>{enviarReg();return 1},
  addPasso:()=>{passoForm();return 1},editPasso:id=>{passoForm(S.passos.find(x=>x.id===id));return 1},delPasso:id=>{S.passos=S.passos.filter(x=>x.id!==id);S.rot.forEach(r=>{if(r.guia==='c:'+id)r.guia=''});closeSheet()},
  sair:()=>{A.delPerson(null,null,1);return 1},editPerson:()=>{personForm(P());return 1},
- delPerson:(a,b,force)=>{const p=P();ask((force?'Sair do cadastro de ':'Remover ')+esc(p.nome)+' deste celular? Os registros daqui serão apagados.',()=>{S.people=S.people.filter(x=>x.id!==p.id);['meds','rot','logs','docs','est','tur','passos'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==p.id));S.cur=S.people[0]?.id||null});return 1},
+ delPerson:(a,b,force)=>{const p=P();ask((force?'Sair do cadastro de ':'Remover ')+esc(p.nome)+' deste celular? Os registros daqui serão apagados.',()=>{S.people=S.people.filter(x=>x.id!==p.id);['meds','rot','logs','docs','est','tur','passos','dietas'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==p.id));S.cur=S.people[0]?.id||null});return 1},
  qa:k=>{logForm(k);return 1},addMed:()=>{medForm();return 1},editMed:id=>{medForm(S.meds.find(m=>m.id===id));return 1},
  addRot:()=>{rotForm();return 1},editRot:id=>{rotForm(S.rot.find(r=>r.id===id));return 1},rotPadrao:()=>{rotPadrao()},
  delMed:id=>{S.meds=S.meds.filter(m=>m.id!==id);closeSheet();toast('Remédio excluído')},
@@ -984,7 +1031,7 @@ const A={
  naofeito:v=>{naoFeito(v);return 1},
  undo:id=>{const l=S.logs.find(x=>x.id===id);if(l)l.anulado={m:'Desfeito na agenda',t:Date.now(),by:S.set.by||''}},
  delLog:id=>{sheet('Anular registro',`<p style="margin:0">O registro continua no histórico, riscado, com o motivo. Nada some sem explicação.</p><label>Motivo<input name="m" placeholder="registrei errado, horário errado…"></label>`,o=>{if(!String(o.m||'').trim()){toast('Diga o motivo');return false}const l=S.logs.find(x=>x.id===id);if(l)l.anulado={m:o.m.trim(),t:Date.now(),by:S.set.by||''}});return 1},
- addDoc:()=>{docForm();return 1},voltou:id=>{voltouForm(id);return 1},kper:n=>{kper=+n},rper:n=>{rper=+n},pdf:()=>{toast("Na tela que abrir, escolha \"Salvar como PDF\"");setTimeout(()=>{try{window.print()}catch(e){toast("Este navegador não deixou imprimir. Use \"Copiar texto\".")}},300);return 1},relCopy:()=>{const r=$("relatorio");if(r)copy(r.innerText);return 1},delDoc:id=>{ask('Apagar este item do prontuário?',()=>{const d=S.docs.find(x=>x.id===id);[...(d&&d.fotos||[]),...(d&&d.audios||[])].forEach(delPh);S.docs=S.docs.filter(x=>x.id!==id)});return 1},
+ addDoc:()=>{docForm();return 1},voltou:id=>{voltouForm(id);return 1},kper:n=>{kper=+n},addDieta:()=>{dietaForm();return 1},editDieta:id=>{dietaForm(S.dietas.find(x=>x.id===id));return 1},delDieta:id=>{S.dietas=S.dietas.filter(x=>x.id!==id);closeSheet()},rper:n=>{rper=+n},pdf:()=>{toast("Na tela que abrir, escolha \"Salvar como PDF\"");setTimeout(()=>{try{window.print()}catch(e){toast("Este navegador não deixou imprimir. Use \"Copiar texto\".")}},300);return 1},relCopy:()=>{const r=$("relatorio");if(r)copy(r.innerText);return 1},delDoc:id=>{ask('Apagar este item do prontuário?',()=>{const d=S.docs.find(x=>x.id===id);[...(d&&d.fotos||[]),...(d&&d.audios||[])].forEach(delPh);S.docs=S.docs.filter(x=>x.id!==id)});return 1},
  editFam:()=>{famForm();return 1},resumoFam:()=>{enviarSheet('resumo');return 1},_rf:()=>{textSheet('',plantaoTxt(),(S.fam.admin.t||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'));return 1},
  filt:k=>{filt=k},ptab:k=>{ptab=k},gtab:k=>{gtab=k},atab:k=>{atab=k},lper:n=>{lper=+n},
  livroTxt:()=>{textSheet('Livro de cuidados',livroTxt(),(S.fam.admin.t||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'));return 1},

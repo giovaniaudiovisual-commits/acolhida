@@ -158,7 +158,7 @@ const P=()=>S.people.find(p=>p.id===S.cur)||S.people[0]||null;
 const $=id=>document.getElementById(id);
 const ED=()=>{const p=P();return !p||p.papel!=='usuario'};
 const ADMIN=new Set(['addMed','editMed','delMed','addRot','editRot','delRot','rotPadrao','addEst','editEst','delEst','estPadrao','addTur','editTur','delTur','editPerson','delPerson','editFam','addPasso','editPasso','delPasso','convite']);
-const LINK=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)?location.origin+location.pathname.replace(/index\.html$/,''):'https://claude.ai/artifact/S1WNJu6qGMm9z4fVmDihkp';
+const LINK='https://acolhidaapp.com.br/';
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t))));
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
@@ -225,7 +225,7 @@ const QA=[
  {k:'decubito',n:'Mudar posição'},{k:'agua',n:'Água'},{k:'refeicao',n:'Refeição / sonda'},{k:'elim',n:'Fralda / banheiro'},
  {k:'higiene',n:'Banho / higiene'},{k:'vitais',n:'Sinais vitais'},{k:'humor',n:'Comportamento'},{k:'nota',n:'Anotação'}
 ];
-const QN=Object.fromEntries(QA.map(q=>[q.k,q.n]));Object.assign(QN,{med:'Remédio',rot:'Rotina',foto:'Foto',doc:'Prontuário'});
+const QN=Object.fromEntries(QA.map(q=>[q.k,q.n]));Object.assign(QN,{med:'Remédio',rot:'Rotina',foto:'Foto',doc:'Prontuário',plantao:'Passagem de plantão'});
 const radios=(n,a,sel=0)=>`<div class="opts">${a.map((o,i)=>`<label><input type="radio" name="${n}" value="${esc(o)}" ${i===sel?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
 const checks=(n,a,sel=-1)=>`<div class="opts">${a.map((o,i)=>`<label><input type="checkbox" name="${n}" value="${esc(o)}" ${i===sel?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
 const photoField=(lbl='Foto (opcional)',req)=>`<label class="photo">${ic('foto')}<span>${lbl}</span><input type="file" name="foto" accept="image/*" multiple ${req?'data-req="1"':''} style="font-size:.9rem;font-weight:600;color:var(--ink)"></label>`;
@@ -249,7 +249,7 @@ function resumo(l){
   case 'vitais':return vitTxt(d);
   case 'decubito':return d.pos+' · pele: '+String(d.pele||'').toLowerCase()+(d.loc?' ('+d.loc+')':'');
   case 'humor':return (d.tp||[]).join(', ')+(d.dur?' · '+d.dur+' min':'')+(d.gat?' · antes: '+d.gat:'')+(d.aj?' · ajudou: '+d.aj:'');
-  case 'nota':return d.txt;
+  case 'nota':case 'plantao':return d.txt;
   case 'rot':return d.nome+(d.st==='não feito'?' · NÃO FEITO'+(d.obs?': '+d.obs:''):(d.obs?' · '+d.obs:''));
   case 'med':{const m=S.meds.find(x=>x.id===d.mid);return (m?m.nome+' '+m.dose:'Remédio')+' ('+d.hora+'): '+d.st+(d.obs?' · '+d.obs:'')}
  }
@@ -367,7 +367,7 @@ function livro(p,n){
   agua:L.filter(l=>l.tipo==='agua').reduce((a,l)=>a+(+l.dados.ml||0),0),pos:c(l=>l.tipo==='decubito'),banhos:c(l=>l.tipo==='higiene'&&tp(l).some(x=>/Banho/.test(x))),
   dado:c(l=>l.tipo==='med'&&l.dados.st==='dado'),nao:c(l=>l.tipo==='med'&&l.dados.st!=='dado'),rotNo:c(l=>l.tipo==='rot'&&l.dados.st==='não feito'),
   ref:['Tudo','Metade','Pouco','Recusou'].map(a=>[a,c(l=>l.tipo==='refeicao'&&l.dados.ac===a)]),
-  oc:L.filter(l=>(l.tipo==='vitais'&&vitFlags(l.dados).length)||(l.tipo==='decubito'&&l.dados.pele&&l.dados.pele!=='Sem alteração')||(l.tipo==='refeicao'&&l.dados.eng)||(l.tipo==='humor'&&tp(l).some(x=>!/Calmo|Alegre/.test(x)))||(l.tipo==='rot'&&l.dados.st==='não feito')||(l.tipo==='med'&&l.dados.st!=='dado')||(l.tipo==='nota')).sort((a,b)=>a.t-b.t),
+  oc:L.filter(l=>(l.tipo==='vitais'&&vitFlags(l.dados).length)||(l.tipo==='decubito'&&l.dados.pele&&l.dados.pele!=='Sem alteração')||(l.tipo==='refeicao'&&l.dados.eng)||(l.tipo==='humor'&&tp(l).some(x=>!/Calmo|Alegre/.test(x)))||(l.tipo==='rot'&&l.dados.st==='não feito')||(l.tipo==='med'&&l.dados.st!=='dado')||(l.tipo==='nota')||(l.tipo==='plantao')).sort((a,b)=>a.t-b.t),
   quem:Object.entries(L.reduce((a,l)=>{const k=l.by||'sem nome';a[k]=(a[k]||0)+1;return a},{})).sort((a,b)=>b[1]-a[1])};
 }
 function livroTxt(){
@@ -693,15 +693,53 @@ function famForm(){
   S.fam={admin:{n:o.an,e:o.ae,t:o.at},mem:[0,1,2,3].map(i=>({n:o['mn'+i],par:o['mp'+i],t:o['mt'+i]})).filter(x=>x.n)};
  });
 }
-function plantaoTxt(){
- const p=P(),lt=logsOf(p.id,today()).slice().reverse(),ag=agenda(p);
- let s=`Acolhida · ${p.nome} · ${dbr(today())}${S.set.by?' · por '+S.set.by:''}\n`;const pend=ag.filter(a=>!a.l&&a.min<=nowMin()+120&&a.min>nowMin());
- s+=`Agenda: ${ag.filter(a=>a.l&&a.st!=='não feito'&&a.st!=='recusado'&&a.st!=='esquecido').length} de ${ag.length} feitos`;
- const pr=ag.filter(a=>['atrasado','recusado','esquecido','não feito'].includes(a.st));if(pr.length)s+=`\nAtenção: ${pr.map(a=>a.nome+' '+a.h+' '+a.st).join('; ')}`;
- const ml=lt.filter(l=>l.tipo==='agua').reduce((a,l)=>a+(+l.dados.ml||0),0);s+=`\nÁgua: ${ml} ml\n\n`;
- if(pend.length)s+=`Próximas 2 horas: ${pend.map(a=>a.h+' '+a.nome).join('; ')}\n`;const ac=acabando(p);if(ac.length)s+=`Acabando: ${ac.map(i=>i.nome).join(', ')}\n`;s+='\n';
- s+=lt.filter(l=>l.tipo!=='med').map(l=>`${hm(l.t)} ${QN[l.tipo]}: ${resumo(l)}${l.fotos&&l.fotos.length?' [foto]':''}${l.audios&&l.audios.length?' [áudio]':''}`).join('\n')||'Sem outros registros.';
- return s;
+const EMO={med:'💊',agua:'💧',refeicao:'🥣',elim:'🧷',higiene:'🛁',decubito:'🛏️',vitais:'❤️',humor:'🙂',nota:'📝',rot:'✅',plantao:'🔁'};
+const EMR={banho:'🛁',posicao:'🛏️',sentar:'🪑',sonda_dieta:'🥣',sonda_agua:'💧',agua:'💧',refeicao:'🥣',bucal:'🪥',fralda:'🧷',exercicio:'🤸',sinais:'❤️',outro:'📌'};
+const emoAg=a=>a.k==='med'?'💊':(EMR[a.o.t]||'📌');
+const emoLog=l=>l.tipo==='nota'&&/^SOS/.test(l.dados.txt||'')?'🚨':(EMO[l.tipo]||'📝');
+/* mensagem padrão Acolhida (WhatsApp): kind 'plantao' ou 'resumo' */
+function msgTxt(kind,extra={}){
+ const p=P(),lt=logsOf(p.id,today()).slice().reverse(),ag=agenda(p),nm=nowMin(),d=new Date();
+ const feitas=ag.filter(a=>a.l&&!['não feito','recusado','esquecido'].includes(a.st)),atras=ag.filter(a=>a.st==='atrasado'),nao=ag.filter(a=>a.l&&['não feito','recusado','esquecido'].includes(a.st)),agora=ag.filter(a=>!a.l&&a.st==='agora'),vir=ag.filter(a=>!a.l&&a.st==='pendente'),prox=vir.filter(a=>a.min<=nm+120);
+ const qa=quemAgora(p),prox_t=S.tur.filter(t=>t.pid===p.id&&qa&&t.id!==qa.id&&t.ini===qa.fim)[0];
+ const L=[],sec=t=>{L.push('',t)};
+ L.push(`🏡 *ACOLHIDA · ${kind==='plantao'?'Passagem de plantão':'Resumo do dia'}*`,`👤 *${p.nome}*`,`📅 ${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} · ${hm(Date.now())}`);
+ if(S.set.by||qa)L.push(`🙋 Cuidando: ${S.set.by||qa.quem}${prox_t?' → próximo turno: '+prox_t.quem:''}`);
+ L.push('━━━━━━━━━━━━');
+ sec('📊 *RESUMO DA ROTINA*');L.push(`✅ ${feitas.length} de ${ag.length} feitas · 🔴 ${atras.length} atrasada${atras.length==1?'':'s'}${agora.length?' · 🟡 '+agora.length+' na hora':''} · ⏳ ${vir.length} ainda por vir`);
+ if(atras.length||nao.length||agora.length){sec('🚨 *ATENÇÃO*');agora.forEach(a=>L.push(`🟡 ${a.h} · ${emoAg(a)} ${a.nome} · na hora agora`));atras.forEach(a=>L.push(`🔴 ${a.h} · ${emoAg(a)} ${a.nome} · atrasada`));nao.forEach(a=>L.push(`⚠️ ${a.h} · ${emoAg(a)} ${a.nome} · ${a.st}${a.l.dados.obs?' ('+a.l.dados.obs+')':''}`))}
+ if(prox.length){sec('🔜 *PRÓXIMAS 2 HORAS*');prox.forEach(a=>L.push(`🕐 ${a.h} · ${emoAg(a)} ${a.nome}`))}
+ const md=lt.filter(l=>l.tipo==='med');if(md.length){sec('💊 *REMÉDIOS*');md.forEach(l=>{const m=S.meds.find(x=>x.id===l.dados.mid);L.push(`${l.dados.st==='dado'?'✅':'⚠️'} ${l.dados.hora} · ${m?m.nome+' '+m.dose:'Remédio'} · ${l.dados.st}${l.by?' ('+l.by+')':''}`)})}
+ const ml=lt.filter(l=>l.tipo==='agua').reduce((a,l)=>a+(+l.dados.ml||0),0);sec('💧 *HIDRATAÇÃO*');L.push(`${ml} ml registrados${p.metaAgua?' de '+p.metaAgua+' ml (meta)':''}`);
+ const rf=lt.filter(l=>l.tipo==='refeicao');if(rf.length){sec('🥣 *ALIMENTAÇÃO*');rf.forEach(l=>L.push(`• ${hm(l.t)} · ${l.dados.ref}${l.dados.ml?' '+l.dados.ml+' ml':''} · aceitou ${String(l.dados.ac||'').toLowerCase()}${l.dados.eng?' · ⚠️ tossiu/engasgou':''}`))}
+ const el=lt.filter(l=>l.tipo==='elim');if(el.length){const fr=el.filter(l=>[].concat(l.dados.tp||[]).some(x=>/Fralda/.test(x))).length,ev=el.filter(l=>[].concat(l.dados.tp||[]).some(x=>/fezes/i.test(x))).length;sec('🧷 *FRALDAS E ELIMINAÇÕES*');L.push(`${fr} troca${fr==1?'':'s'} de fralda · ${ev} evacuaç${ev==1?'ão':'ões'}`)}
+ const ps=lt.filter(l=>l.tipo==='decubito');if(ps.length||+p.decubito){const u=lastPos(p.id);sec('🛏️ *POSIÇÃO*');L.push(u?`Última: ${u.dados.pos} às ${hm(u.t)} · ${ps.length} mudança${ps.length==1?'':'s'} hoje`:'Nenhuma mudança registrada hoje');ps.filter(l=>l.dados.pele&&l.dados.pele!=='Sem alteração').forEach(l=>L.push(`⚠️ Pele: ${l.dados.pele.toLowerCase()}${l.dados.loc?' ('+l.dados.loc+')':''}`))}
+ const vt=lt.filter(l=>l.tipo==='vitais').pop();if(vt){const v=vt.dados,f=vitFlags(v);sec(`❤️ *SINAIS VITAIS* (${hm(vt.t)})`);if(v.ps)L.push(`• Pressão: ${v.ps}/${v.pd||'?'} mmHg`);if(v.fc)L.push(`• Batimentos: ${v.fc} bpm`);if(v.tc)L.push(`• Temperatura: ${String(v.tc).replace('.',',')} °C`);if(v.sat)L.push(`• Saturação: ${v.sat}%`);if(v.gl)L.push(`• Glicemia: ${v.gl} mg/dL`);if(f.length)L.push(`⚠️ ${f.join(', ')}: avisar a equipe de saúde`)}
+ const ac=acabando(p);if(ac.length){sec('📦 *ESTOQUE*');ac.forEach(i=>L.push(`🟠 ${i.nome}: ${+i.qtd||0} ${i.un||''} (acabando)`))}
+ const outros=lt.filter(l=>!['med','agua','refeicao','elim','vitais'].includes(l.tipo)).slice(-12);
+ if(outros.length){sec('📝 *REGISTROS*');outros.forEach(l=>L.push(`${emoLog(l)} *${hm(l.t)} · ${QN[l.tipo]||l.tipo}*${l.by?' _('+l.by+')_':''}`,`   ${resumo(l)}${l.fotos&&l.fotos.length?' 📷':''}${l.audios&&l.audios.length?' 🎙️':''}`))}
+ if(extra.obs||extra.nf||extra.na){sec('💬 *CONSIDERAÇÕES FINAIS*');if(extra.obs)L.push(extra.obs.trim());if(extra.nf||extra.na)L.push(`📎 Anexos: ${[extra.nf?extra.nf+' foto'+(extra.nf>1?'s':''):'',extra.na?extra.na+' áudio'+(extra.na>1?'s':''):''].filter(Boolean).join(' e ')}`)}
+ L.push('','━━━━━━━━━━━━','_Acolhida · apoio a quem cuida. Não substitui a orientação da equipe de saúde._');
+ return L.join('\n');
+}
+const plantaoTxt=()=>msgTxt('plantao');
+function enviarSheet(kind){
+ const title=kind==='plantao'?'Passagem de plantão':'Resumo do dia',tel=zap(S.fam.admin.t||'');
+ $('dform').innerHTML=`<div class="row"><h2 class="sp">${title}</h2><button type="button" class="x" data-act="close" aria-label="Fechar">×</button></div>
+ <details class="card" style="padding-block:4px"><summary>Ver a mensagem</summary><pre id="pprev" style="white-space:pre-wrap;font:inherit;font-size:.92rem;margin:0 0 8px">${esc(msgTxt(kind))}</pre></details>
+ <h3>Considerações finais</h3><label>Observações para quem chega ou para a família<textarea name="obs" rows="4" placeholder="Como ela passou o turno, o que observar, recados…"></textarea></label>
+ ${photoField('Fotos (opcional)')}${audioField('Recado em áudio (opcional)')}
+ <div class="row"><button type="button" class="btn acc" data-act="plShare" data-id="${kind}" style="flex:1 1 12rem">Enviar com fotos e áudio</button></div>
+ <div class="row"><a class="btn" id="plZap" href="https://wa.me/${tel}" target="_blank" rel="noopener" data-act="plZap" data-id="${kind}" style="flex:1 1 8rem">WhatsApp (só texto)</a><button type="button" class="btn lt" data-act="plCopy" data-id="${kind}" style="flex:1 1 6rem">Copiar</button></div>
+ <p class="mut" style="margin:0;font-size:.85rem">"Enviar com fotos e áudio" abre o compartilhamento do celular: escolha o WhatsApp e a conversa. A passagem fica guardada no diário.</p>`;
+ onSub=null;openDlg();plSaved=false;
+}
+let plSaved=false;
+async function plRegistrar(kind){
+ const o=formObj(),fs=[].concat(o.foto||[]).filter(f=>f&&f.size),as=[].concat(o.audio||[]).filter(f=>f&&f.size);
+ const extra={obs:o.obs||'',nf:fs.length,na:as.length},txt=msgTxt(kind,extra);
+ if(!plSaved&&kind==='plantao'){plSaved=true;addLog('plantao',{txt:(o.obs||'').trim()||'Passagem de plantão enviada'},null,await savePhotos(fs),await saveAudio(as));save()}
+ return {txt,files:[...fs,...as]};
 }
 function textSheet(title,t,tel){
  $('dform').innerHTML=`<div class="row"><h2 class="sp">${title}</h2><button type="button" class="x" data-act="close" aria-label="Fechar">×</button></div><textarea id="ptxt" class="fld" rows="12" style="font-size:15px">${esc(t)}</textarea><div class="row"><button type="button" class="btn" data-act="copyTxt">Copiar</button><a class="btn acc" href="https://wa.me/${esc(tel||'')}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Enviar no WhatsApp</a></div><p class="mut" style="margin:0;font-size:.88rem">As fotos ficam neste celular; mande pelo WhatsApp se a família quiser ver.</p>`;
@@ -747,7 +785,7 @@ const A={
  undo:id=>{const l=S.logs.find(x=>x.id===id);if(l)l.anulado={m:'Desfeito na agenda',t:Date.now(),by:S.set.by||''}},
  delLog:id=>{sheet('Anular registro',`<p style="margin:0">O registro continua no histórico, riscado, com o motivo. Nada some sem explicação.</p><label>Motivo<input name="m" placeholder="registrei errado, horário errado…"></label>`,o=>{if(!String(o.m||'').trim()){toast('Diga o motivo');return false}const l=S.logs.find(x=>x.id===id);if(l)l.anulado={m:o.m.trim(),t:Date.now(),by:S.set.by||''}});return 1},
  addDoc:()=>{docForm();return 1},delDoc:id=>{ask('Apagar este item do prontuário?',()=>{const d=S.docs.find(x=>x.id===id);[...(d&&d.fotos||[]),...(d&&d.audios||[])].forEach(delPh);S.docs=S.docs.filter(x=>x.id!==id)});return 1},
- editFam:()=>{famForm();return 1},resumoFam:()=>{textSheet('Resumo para a família',plantaoTxt(),(S.fam.admin.t||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'));return 1},
+ editFam:()=>{famForm();return 1},resumoFam:()=>{enviarSheet('resumo');return 1},_rf:()=>{textSheet('',plantaoTxt(),(S.fam.admin.t||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'));return 1},
  filt:k=>{filt=k},ptab:k=>{ptab=k},gtab:k=>{gtab=k},atab:k=>{atab=k},lper:n=>{lper=+n},
  livroTxt:()=>{textSheet('Livro de cuidados',livroTxt(),(S.fam.admin.t||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'));return 1},
  addEst:()=>{estForm();return 1},editEst:id=>{estForm(S.est.find(i=>i.id===id));return 1},delEst:id=>{S.est=S.est.filter(i=>i.id!==id);closeSheet()},
@@ -755,7 +793,9 @@ const A={
  compras:()=>{const p=P(),ac=acabando(p),out=S.est.filter(i=>i.pid===p.id&&!ac.some(a=>a.nome===i.nome)&&diasRest(i)!=null&&diasRest(i)<=7);textSheet('Lista de compras',`Lista de compras · ${p.nome}\n\n${ac.map(i=>'- '+i.nome+' (restam '+(+i.qtd||0)+' '+(i.un||'')+')').join('\n')||'Nada abaixo do mínimo.'}${out.length?'\n\nAcabam em até 7 dias:\n'+out.map(i=>'- '+i.nome+' (uns '+diasRest(i)+' dias)').join('\n'):''}`,(S.fam.admin.t||'').replace(/\D/g,'').replace(/^(?!55)(\d{10,11})$/,'55$1'));return 1},
  addTur:()=>{turForm();return 1},editTur:id=>{turForm(S.tur.find(t=>t.id===id));return 1},delTur:id=>{S.tur=S.tur.filter(t=>t.id!==id);closeSheet()},
  quem:()=>{quemForm();return 1},
- plantao:()=>{textSheet('Passagem de plantão',plantaoTxt());return 1},copyTxt:()=>{copy($('ptxt').value);return 1},
+ plantao:()=>{enviarSheet('plantao');return 1},
+ plShare:async k=>{const {txt,files}=await plRegistrar(k);try{if(navigator.canShare&&files.length&&navigator.canShare({files})){await navigator.share({text:txt,files})}else if(navigator.share){await navigator.share({text:txt});if(files.length)toast('Este celular não deixou anexar: mande fotos e áudio em seguida')}else{await copy(txt);toast('Texto copiado: cole no WhatsApp')}}catch(e){if(e&&e.name!=='AbortError'){await copy(txt);toast('Texto copiado: cole no WhatsApp')}}return 1},
+ plCopy:async k=>{const {txt}=await plRegistrar(k);copy(txt);return 1},copyTxt:()=>{copy($('ptxt').value);return 1},
  copyFicha:()=>{const p=P();copy(`FICHA DE EMERGÊNCIA: ${p.nome}\nCondições: ${p.cond||'-'}\nAlergias: ${p.alerg||'-'}\nDispositivos: ${p.disp||'-'}\nComunicação: ${p.com||'-'}\nRemédios: ${S.meds.filter(m=>m.pid===p.id).map(m=>m.nome+' '+m.dose).join('; ')||'-'}\nPlano: ${p.plano||'-'}\nEquipe: ${p.medico||'-'}\nContatos: ${(p.cont||[]).filter(c=>c.n||c.t).map(c=>c.n+' '+c.t).join('; ')||'-'}`);return 1},
  exemplo:()=>{exemplo()},close:()=>{closeSheet();return 1},
  setfs:v=>{S.set.fs=+v;applyLook()},settema:v=>{S.set.tema=v;applyLook()},
@@ -770,6 +810,7 @@ const A={
 
 let lastSos=0;
 document.addEventListener('click',e=>{
+ const z=e.target.closest('#plZap');if(z){const o=formObj(),fs=[].concat(o.foto||[]).filter(f=>f&&f.size),as=[].concat(o.audio||[]).filter(f=>f&&f.size);z.href=z.href.split('?')[0]+'?text='+encodeURIComponent(msgTxt(z.dataset.id,{obs:o.obs||'',nf:fs.length,na:as.length}));plRegistrar(z.dataset.id);return}
  const so=e.target.closest('[data-sos]');
  if(so&&P()&&Date.now()-lastSos>30000){lastSos=Date.now();addLog('nota',{txt:'SOS: '+so.dataset.sos},hm(Date.now()));save()}
  const b=e.target.closest('[data-act]');if(!b)return;

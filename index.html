@@ -102,7 +102,7 @@ details>summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(-
 .seg button{border-radius:16px;min-height:48px;padding:.3rem .9rem;font-weight:800}
 
 body.ro [data-act=addDieta],body.ro [data-act=editDieta],body.ro [data-act=addMed],body.ro [data-act=editMed],body.ro [data-act=addRot],body.ro [data-act=editRot],body.ro [data-act=rotPadrao],body.ro [data-act=addEst],body.ro [data-act=editEst],body.ro [data-act=estPadrao],body.ro [data-act=addTur],body.ro [data-act=editTur],body.ro [data-act=editPerson],body.ro [data-act=delPerson],body.ro [data-act=editFam],body.ro [data-act=addPasso],body.ro [data-act=editPasso],body.ro [data-act=convite]{display:none!important}
-body:not(.ro) .so-usuario{display:none!important}body.obs [data-act=qa],body.obs [data-act=feito],body.obs [data-act=naofeito],body.obs [data-act=undo],body.obs [data-act=addDoc],body.obs [data-act=plantao],body.obs [data-act=quem],body.obs [data-act=chegada],body.obs [data-act=enviarReg],body.obs .so-cuid{display:none!important}body:not(.obs) .so-fam{display:none!important}body.ro .so-admin{display:none!important}
+body:not(.ro) .so-usuario{display:none!important}body.obs [data-act=qa],body.obs [data-act=feito],body.obs [data-act=naofeito],body.obs [data-act=undo],body.obs [data-act=addDoc],body.obs [data-act=plantao],body.obs [data-act=quem],body.obs [data-act=chegada],body.obs [data-act=enviarReg],body.obs [data-act=delLog],body.obs [data-act=delDoc],body.obs [data-act=usar],body.obs [data-act=compra],body.obs [data-act=voltou],body.obs .so-cuid{display:none!important}body:not(.obs) .so-fam{display:none!important}body.ro .so-admin{display:none!important}
 .glass,nav.tabs,.seg button,.filters button,.chip{background:color-mix(in srgb,var(--card) 52%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 50%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 -1px 0 rgb(0 0 0/.04),0 6px 20px rgb(0 0 0/.08)}
 :root.t-marinho :is(nav.tabs,.seg button,.filters button),:root.t-escuro :is(nav.tabs,.seg button,.filters button){border-color:rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 6px 20px rgb(0 0 0/.3)}
 .chip{color:var(--bink);background:color-mix(in srgb,var(--bink) 12%,transparent);border-color:color-mix(in srgb,var(--bink) 22%,transparent)}
@@ -176,9 +176,11 @@ const dbr=k=>{const [y,m,d]=String(k).split('-');return d+'/'+m+(y!=new Date().g
 const curto=n=>{const w=String(n).replace(/^Exemplo:\s*/,'').split(' ');return /^(dona|seu|sr\.?|sra\.?|tia|tio|vó|vô)$/i.test(w[0])&&w[1]?w[0]+' '+w[1]:w[0]};
 const P=()=>S.people.find(p=>p.id===S.cur)||S.people[0]||null;
 const $=id=>document.getElementById(id);
-const ED=()=>{const p=P();return !p||(p.papel!=='usuario'&&p.papel!=='familiar')};
-const OB=()=>P()?.papel==='familiar';
-const OBS=new Set(['qa','feito','naofeito','undo','addDoc','plantao','quem','chegada','enviarReg','gfim','rec','phTake']);
+let VC='';// 'ver como' do administrador, só para testar neste celular
+const ADM0=()=>{const p=P();return !p||(p.papel!=='usuario'&&p.papel!=='familiar')};
+const ED=()=>ADM0()&&!VC;
+const OB=()=>P()?.papel==='familiar'||(ADM0()&&VC==='familiar');
+const OBS=new Set(['qa','feito','naofeito','undo','addDoc','plantao','quem','chegada','enviarReg','gfim','rec','phTake','usar','compra','voltou','delLog','delDoc','plShare','plZap']);
 const PAPEL=()=>ED()?'Administrador':OB()?'Familiar (só acompanha)':'Cuidador(a)';
 const ADMIN=new Set(['addDieta','editDieta','delDieta','addMed','editMed','delMed','addRot','editRot','delRot','rotPadrao','addEst','editEst','delEst','estPadrao','addTur','editTur','delTur','editPerson','delPerson','editFam','addPasso','editPasso','delPasso','convite','convCuid','convFam']);
 const DOACAO={pix:'',nome:'Giovani Alves',link:''};// preencher a chave PIX e/ou link de doação
@@ -702,7 +704,7 @@ V.ficha=()=>{
  <section class="blk card"><h3>Compartilhar</h3><p style="margin:6px 0 10px">Seu papel aqui: <span class="tag ${ED()?'ok':''}">${PAPEL()}</span>${ED()?'':' · administração: '+esc(p.adminNome||'-')}</p>
  <p class="mut so-admin" style="margin-top:0">Convide como <b>Cuidador(a)</b>: registra os cuidados, mas não muda remédios, rotinas e regras. Ou como <b>Familiar</b>: só acompanha avisos, consumo, rotinas e histórico, sem registrar nada. Mudou algo? Mande o código de novo.</p>
  <p class="mut so-usuario so-cuid" style="margin-top:0">No fim do turno, mande seus registros para a administração. Recebeu atualização? Cole o código.</p>
- <div class="row"><button class="btn so-admin" data-act="convite">Convidar / mandar atualização</button><button class="btn" data-act="enviarReg">Enviar meus registros</button><button class="btn lt" data-act="colar">Colar código recebido</button></div><p class="mut so-fam" style="margin:8px 0 0">Para ver as novidades, cole aqui o código de atualização que a administração ou a cuidadora mandar.</p>
+ <div class="row"><button class="btn so-admin" data-act="convite">Convidar / mandar atualização</button><button class="btn" data-act="enviarReg">Enviar meus registros</button><button class="btn lt" data-act="colar">Colar código recebido</button></div>${ADM0()&&!VC?`<div class="row" style="margin-top:10px"><span class="mut sp" style="flex-basis:100%">Testar neste celular como a outra pessoa vê:</span><button type="button" class="btn sm lt" data-act="verComo" data-id="usuario">Ver como cuidador(a)</button><button type="button" class="btn sm lt" data-act="verComo" data-id="familiar">Ver como familiar</button></div>`:''}<p class="mut so-fam" style="margin:8px 0 0">Para ver as novidades, cole aqui o código de atualização que a administração ou a cuidadora mandar.</p>
  <p class="mut" style="font-size:.85rem;margin-bottom:0">O código vai de um celular para o outro pelo WhatsApp. Nenhum servidor guarda nada. As fotos ficam no celular de quem tirou.</p></section>
  <section class="blk card"><h3 style="margin-bottom:6px">Família</h3><p class="mut" style="margin-top:0">Quem acompanha os cuidados. O administrador é quem responde pela conta (mãe, filho, neto).</p>
  ${f('Administrador',fam.admin.n?fam.admin.n+(fam.admin.e?' · '+fam.admin.e:''):'')}${(fam.mem||[]).map(m=>f(m.par||'Familiar',m.n+(m.t?' · '+m.t:''))).join('')}
@@ -832,6 +834,7 @@ function colar(){
   if(d.k==='reg'){if(!S.people.some(x=>x.id===d.pid)){toast('A pessoa desses registros não está neste celular');return false}const n=mergeLogs(d.logs);S.cur=d.pid;toast(n+' registro(s) novo(s) de '+(d.de||'cuidador'));return}
   if(d.k!=='conv'){toast('Código não reconhecido');return false}
   const pid=d.pessoa.id,ex=S.people.find(x=>x.id===pid);
+  if(ex&&ex.papel!=='usuario'&&ex.papel!=='familiar'&&d.papel){toast('Este celular é a administração de '+curto(ex.nome)+'. Para testar, use "Ver como familiar" na Ficha.');return false}
   if(ex){const papel=ex.papel,an=ex.adminNome;Object.assign(ex,d.pessoa,{papel,adminNome:(papel==='usuario'||papel==='familiar')?d.de:an})}
   else S.people.push(Object.assign({},d.pessoa,{papel:d.papel==='familiar'?'familiar':'usuario',adminNome:d.de}));
   const keepEst=ofPid(S.est,pid);
@@ -1044,7 +1047,7 @@ const A={
  phZoom:(i,b)=>{const f=b.closest('[data-phb]')._files[+i];($('dlg').open?$('dlg'):document.body).appendChild($('zoom'));$('zimg').src=URL.createObjectURL(f);$('zoom').classList.add('on');return 1},
  rec:(v,b)=>{const box=b.closest('[data-rec]');if(REC&&REC.box===box)recStop();else if(!REC)recStart(box);return 1},
  recDel:(v,b)=>{recSet(b.closest('[data-rec]'),null);return 1},
- recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0)},avaliar:()=>{avalForm();return 1},avaliarN:n=>{avalForm(+n);return 1},doar:()=>{doarSheet();return 1},verFoto:()=>{verFoto();return 1},fotoTam:k=>{S.set.fotoTam=k;save();render();verFoto();return 1},copiarPix:()=>{navigator.clipboard?.writeText(DOACAO.pix).then(()=>toast('Chave PIX copiada'),()=>toast('Copie a chave manualmente'));return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},convCuid:()=>{conviteGera('usuario');return 1},convFam:()=>{conviteGera('familiar');return 1},enviarReg:()=>{enviarReg();return 1},
+ recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0)},avaliar:()=>{avalForm();return 1},avaliarN:n=>{avalForm(+n);return 1},doar:()=>{doarSheet();return 1},verFoto:()=>{verFoto();return 1},fotoTam:k=>{S.set.fotoTam=k;save();render();verFoto();return 1},copiarPix:()=>{navigator.clipboard?.writeText(DOACAO.pix).then(()=>toast('Chave PIX copiada'),()=>toast('Copie a chave manualmente'));return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},verComo:k=>{VC=k||'';scrollTo(0,0);toast(VC?'Modo de teste ligado':'Você voltou a ser administrador')},convCuid:()=>{conviteGera('usuario');return 1},convFam:()=>{conviteGera('familiar');return 1},enviarReg:()=>{enviarReg();return 1},
  addPasso:()=>{passoForm();return 1},editPasso:id=>{passoForm(S.passos.find(x=>x.id===id));return 1},delPasso:id=>{S.passos=S.passos.filter(x=>x.id!==id);S.rot.forEach(r=>{if(r.guia==='c:'+id)r.guia=''});closeSheet()},
  sair:()=>{A.delPerson(null,null,1);return 1},editPerson:()=>{personForm(P());return 1},
  delPerson:(a,b,force)=>{const p=P();ask((force?'Sair do cadastro de ':'Remover ')+esc(p.nome)+' deste celular? Os registros daqui serão apagados.',()=>{S.people=S.people.filter(x=>x.id!==p.id);['meds','rot','logs','docs','est','tur','passos','dietas'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==p.id));S.cur=S.people[0]?.id||null});return 1},
@@ -1140,7 +1143,7 @@ function render(){
  $('tabs').innerHTML=TABS.map(([k,n])=>`<a href="#${k}" class="${k===r?'on':''}">${ic(k,'')}${n}</a>`).join('');
  document.body.classList.toggle('ro',!ED());document.body.classList.toggle('obs',OB());renderWho();
  if(!S.set.termos){$('main').innerHTML=termosView();return}
- $('main').innerHTML=(OB()?`<div class="wrap" style="margin-top:10px"><div class="card" style="padding:10px 14px;border-left:5px solid var(--pri)"><b>Modo acompanhamento</b> · você vê tudo o que a cuidadora registra, mas não registra nem muda nada.</div></div>`:'')+V[r]()+rodape();hydrate();
+ $('main').innerHTML=(VC&&ADM0()?`<div class="wrap" style="margin-top:10px"><div class="card" style="padding:10px 14px;border-left:5px solid var(--acc)"><div><b>Teste: vendo como ${VC==='familiar'?'Familiar':'Cuidador(a)'}</b><br><span class="mut">É assim que essa pessoa vê o app.</span></div><button type="button" class="btn sm" style="margin-top:8px" data-act="verComo" data-id="">Voltar a ser administrador</button></div></div>`:'')+(OB()?`<div class="wrap" style="margin-top:10px"><div class="card" style="padding:10px 14px;border-left:5px solid var(--pri)"><b>Modo acompanhamento</b> · você vê tudo o que a cuidadora registra, mas não registra nem muda nada.</div></div>`:'')+V[r]()+rodape();hydrate();
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();setInterval(tick,20000);

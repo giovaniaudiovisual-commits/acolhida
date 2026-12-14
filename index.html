@@ -187,6 +187,12 @@ const DOACAO={pix:'',nome:'Giovani Alves',link:''};// preencher a chave PIX e/ou
 const LINK='https://acolhidaapp.com.br/';
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t))));
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64u8=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+async function packZ(o){const j=new TextEncoder().encode(JSON.stringify(o));try{const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+u8b64(new Uint8Array(await new Response(st).arrayBuffer()))}catch(e){return 'j'+u8b64(j)}}
+async function unpackZ(t){const k=t[0],u=b64u8(t.slice(1));if(k==='z'){const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())}return JSON.parse(new TextDecoder().decode(u))}
+function fotoPequena(src,w=96,h=128){return new Promise(r=>{if(!src)return r('');const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);r(c.toDataURL('image/jpeg',.6))};i.onerror=()=>r('');i.src=src})}
+async function lerCodigo(txt){txt=String(txt||'');const z=txt.match(/#c=([A-Za-z0-9_-]+)/);if(z)return unpackZ(z[1]);const m=txt.match(/ACOLHIDA:([A-Za-z0-9+/=]+)/);if(m)return b64d(m[1]);throw new Error('sem código')}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 
 /* ---------- aparência ---------- */
@@ -434,18 +440,21 @@ const turnoAtivo=()=>{const t=S.set.sess;return t&&!t.fim&&Date.now()-t.ini<16*3
 function precisaBV(){if(!S.set.termos||!S.people.length)return false;if(turnoAtivo())return false;const t=S.set.sess,l=S.set.lastUse||0;if(t&&t.fim)return true;return !l||dkey(l)!==today()||Date.now()-l>2*36e5}
 const durTxt=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
 function bemVindoView(){
- const t=S.set.sess,u=t&&t.fim?`<p style="margin:6px 0 0">Último turno encerrado às ${hm(t.fim)}${t.by?' por '+esc(t.by):''}.</p>`:'';
- return `<div class="hero"><div class="wrap"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"></div><div class="logoh" aria-hidden="true"></div><h1>Bem-vindo à Acolhida</h1><p style="margin:0">${S.set.by?'Olá, '+esc(S.set.by)+'! ':''}Cuidado e rotina diária.</p>${u}</div></div>
- <div class="wrap"><section class="blk card" style="border-left:5px solid var(--acc)"><h3 style="margin:0 0 6px">Lembretes importantes</h3><ul style="margin:0;padding-left:1.2rem;line-height:1.5">
+ const t=S.set.sess,ta=turnoAtivo(),u=t&&t.fim?`<p class="mut" style="margin:4px 0 0">Último turno encerrado às ${hm(t.fim)}${t.by?' por '+esc(t.by):''}.</p>`:'';
+ const card=x=>{const ag=agenda(x),atr=ag.filter(a=>a.st==='atrasado'||a.st==='agora').length,pp=x.papel==='familiar'?['Familiar','var(--soft)','var(--pri)']:x.papel==='usuario'?['Cuidador(a)','var(--soft)','var(--pri)']:['Administração','var(--pri)','#fff'],emt=ta&&ta.pid===x.id;
+  return `<button type="button" class="card" data-act="bvPick" data-id="${x.id}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;text-align:center;font:inherit;color:inherit;${emt?'border:3px solid var(--ok,#2e7d4f)':''}">${av(x,150)}<b style="font-size:1.1rem;line-height:1.2">${esc(x.nome)}</b><span class="tag" style="background:${pp[1]};color:${pp[2]}">Você: ${pp[0]}</span>${emt?`<span class="tag ok">🟢 Em turno desde ${hm(ta.ini)}</span>`:''}${atr&&x.papel!=='familiar'?`<span class="tag" style="background:var(--acc);color:#fff">${atr} pendente(s)</span>`:''}</button>`};
+ return `<div class="wrap" style="text-align:center;padding-top:22px"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária" style="margin:0 auto 6px"></div><div class="logoh" aria-hidden="true" style="margin:0 auto 6px"></div><h1 style="margin:10px 0 2px">Olá${S.set.by?', '+esc(S.set.by.split(' ')[0]):''}! Bem-vindo à Acolhida</h1><p class="mut" style="margin:0">Toque na foto de quem você vai cuidar ou acompanhar.</p>${u}</div>
+ <div class="wrap"><section class="blk"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));justify-content:center;gap:12px">${S.people.map(card).join('')}</div>
+ <div class="row" style="margin-top:14px;justify-content:center"><button class="btn lt" data-act="addPerson">+ Adicionar pessoa</button><button class="btn lt" data-act="colar">Recebi um convite</button></div></section>
+ <details class="blk card" style="border-left:5px solid var(--acc)" open><summary><b>Lembretes importantes</b></summary><ul style="margin:6px 0 0;padding-left:1.2rem;line-height:1.5">
  <li><b>Fotos de cuidado:</b> nunca mostre o rosto e cubra as partes íntimas. Fotografe só o necessário.</li>
  <li>O app ajuda na rotina, mas <b>não substitui</b> a equipe de saúde nem o seu olhar.</li>
  <li>O alarme é só um reforço. Confira sempre os horários.</li>
- <li>Em emergência, ligue para o <b>SAMU 192</b>. Dentro do app, o botão <b>SOS</b> fica no topo.</li></ul><div class="row" style="margin-top:10px"><a class="btn acc" href="tel:192">Ligar 192</a></div></section>
- <section class="blk"><h2 style="margin-bottom:10px">Quem você vai cuidar agora?</h2><div class="list">${S.people.map(x=>{const ag=agenda(x),atr=ag.filter(a=>a.st==='atrasado'||a.st==='agora').length,pp=x.papel==='familiar'?'Familiar':x.papel==='usuario'?'Cuidador(a)':'Administração';return `<button type="button" class="item" data-act="bvPick" data-id="${x.id}" style="text-align:left;cursor:pointer;align-items:center">${av(x,70)}<div class="d"><b style="font-size:1.15rem">${esc(x.nome)}</b><br><span class="mut">${esc(TIPOS[x.tipo]||'')} · ${pp}</span>${x.end?`<br><span class="mut" style="font-size:.88rem">📍 ${esc(x.end)}</span>`:''}${atr?`<br><span class="tag" style="background:var(--acc);color:#fff">${atr} pendente(s) agora</span>`:''}</div></button>`}).join('')}</div>
- <div class="row" style="margin-top:12px"><button class="btn lt" data-act="addPerson">+ Adicionar pessoa</button><button class="btn lt" data-act="colar">Recebi um convite</button></div></section></div>`;
+ <li>Familiar: guarde a mensagem do convite. Se trocar de celular ou reinstalar, é só tocar no link de novo.</li>
+ <li>Em emergência, ligue para o <b>SAMU 192</b>. Dentro do app, o botão <b>SOS</b> fica no topo.</li></ul><div class="row" style="margin-top:10px"><a class="btn acc" href="tel:192">Ligar 192</a></div></details></div>`;
 }
-function bvPick(id){S.cur=id;save();const p=P();if(!p)return;
- if(p.papel==='familiar'){BEMV=false;render();scrollTo(0,0);return}
+function bvPick(id){S.cur=id;save();const p=P();if(!p)return;const ta=turnoAtivo();
+ if(p.papel==='familiar'||(ta&&ta.pid===p.id&&BEMV)){BEMV=false;render();scrollTo(0,0);return}
  sheet('Começar o turno?',`<div class="row" style="gap:12px;flex-wrap:nowrap;margin-bottom:6px">${av(p,64)}<div><b style="font-size:1.15rem">${esc(p.nome)}</b>${p.end?`<br><span class="mut">📍 ${esc(p.end)}</span>`:''}</div></div><label>Seu nome<input name="nome" value="${esc(S.set.by||'')}" required placeholder="Ex.: Safira"></label><p class="mut" style="margin:0;font-size:.9rem">A entrada fica anotada no diário com o horário (${hm(Date.now())}). Enquanto o turno estiver aberto, o app abre direto em ${esc(curto(p.nome))}.</p><button type="button" class="btn lt" data-act="bvSo" style="width:100%">Só consultar, sem registrar entrada</button>`,o=>{
   const n=String(o.nome||'').trim();if(!n){toast('Escreva seu nome');return false}
   S.set.by=n;S.set.sess={pid:p.id,ini:Date.now(),by:n};addLog('entrada',{},null);BEMV=false;applyLook();
@@ -850,30 +859,33 @@ function escolhaPessoa(){
 }
 const ofPid=(arr,pid)=>arr.filter(x=>x.pid===pid);
 function convite(){sheet('Convidar quem?',`<button type="button" class="btn" data-act="convCuid" style="min-height:4.2rem;flex-direction:column;width:100%">Cuidador(a)<small style="font-weight:700;opacity:.85">registra remédios, rotinas, fotos e plantão</small></button><button type="button" class="btn lt" data-act="convFam" style="min-height:4.2rem;flex-direction:column;width:100%;margin-top:10px">Familiar<small style="font-weight:700;opacity:.85">só acompanha: vê avisos, consumo e rotinas, não muda nada</small></button><p class="mut" style="margin:8px 0 0;font-size:.85rem">As regras (remédios, horários, rotinas) só a administração muda.</p>`,null);const f=$('dform');f.querySelector('[type=submit]').hidden=true}
-function conviteGera(papel){closeSheet();
- const p=P(),de=S.set.by||S.fam.admin.n||'';
- const o={k:'conv',v:1,ts:Date.now(),de,papel,pessoa:Object.assign({},p,{papel:undefined,adminNome:undefined}),meds:ofPid(S.meds,p.id).map(m=>({...m,fotos:[],cons:[]})),rot:ofPid(S.rot,p.id),passos:ofPid(S.passos,p.id),est:ofPid(S.est,p.id).map(i=>({...i,cons:[]})),tur:ofPid(S.tur,p.id),fam:S.fam,logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-7*864e5).map(l=>({...l,fotos:[]}))};
- textSheet(papel==='familiar'?'Convite para familiar':'Convite para cuidador(a)',`Olá! ${papel==='familiar'?'Você foi convidado(a) para acompanhar':'Você foi convidado(a) para registrar'} os cuidados de ${p.nome} no app Acolhida${papel==='familiar'?' (só acompanhamento, sem mudar nada)':''}:\n1. Abra ${LINK} no celular e adicione à tela inicial.\n2. Toque em "Recebi um convite" (ou + e depois "Recebi um convite").\n3. Cole esta mensagem inteira.\n\nACOLHIDA:${b64e(o)}`);
+async function conviteGera(papel){closeSheet();
+ const p=P(),de=S.set.by||S.fam.admin.n||'',fm=await fotoPequena(p.fotoMini);
+ const o={k:'conv',v:2,ts:Date.now(),de,papel,pessoa:Object.assign({},p,{papel:undefined,adminNome:undefined,fotoMini:fm||undefined}),meds:ofPid(S.meds,p.id).map(m=>({...m,fotos:[],cons:[]})),rot:ofPid(S.rot,p.id),passos:ofPid(S.passos,p.id),est:ofPid(S.est,p.id).map(i=>({...i,cons:[]})),tur:ofPid(S.tur,p.id),fam:S.fam,logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-7*864e5).map(l=>({...l,fotos:[]}))};
+ textSheet(papel==='familiar'?'Convite para familiar':'Convite para cuidador(a)',`Olá! ${papel==='familiar'?'Você foi convidado(a) para acompanhar':'Você foi convidado(a) para registrar'} os cuidados de ${p.nome} no app Acolhida${papel==='familiar'?' (só acompanhamento, sem mudar nada)':''}.\n\nToque no link para entrar:\n${LINK}#c=${await packZ(o)}\n\nDepois, adicione o app à tela inicial do celular.\nGuarde esta mensagem: se trocar de celular ou reinstalar o app, é só tocar no link de novo.\nSe o link não abrir, abra a Acolhida, toque em "Recebi um convite" e cole esta mensagem inteira.`);
 }
 function enviarReg(){
  const p=P(),o={k:'reg',v:1,ts:Date.now(),pid:p.id,nome:p.nome,de:S.set.by||'',logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-30*864e5).map(l=>({...l,fotos:[],teveFoto:!!(l.fotos&&l.fotos.length)}))};
  textSheet('Enviar meus registros',`Registros de ${p.nome}${o.de?' feitos por '+o.de:''}. Abra a Acolhida, vá em Ficha > Colar código recebido e cole esta mensagem.\n\nACOLHIDA:${b64e(o)}`);
 }
 function colar(){
- sheet('Colar código recebido',`<label>Cole aqui a mensagem que chegou pelo WhatsApp<textarea name="c" rows="7"></textarea></label>`,o=>{
-  const m=String(o.c||'').match(/ACOLHIDA:([A-Za-z0-9+/=]+)/);let d;try{d=b64d(m[1])}catch(e){toast('Código inválido ou incompleto');return false}
+ sheet('Colar código recebido',`<label>Cole aqui a mensagem que chegou pelo WhatsApp<textarea name="c" rows="7"></textarea></label>`,async o=>{
+  let d;try{d=await lerCodigo(o.c)}catch(e){toast('Código inválido ou incompleto');return false}
+  const r=importar(d);if(r)toast(r.msg);return r&&r.ok?undefined:false;
+ });
+}
+function importar(d){{
   const mergeLogs=ls=>{let n=0;(ls||[]).forEach(l=>{const ex=S.logs.find(x=>x.id===l.id);if(!ex){S.logs.push(l);n++}else if(l.anulado&&!ex.anulado){ex.anulado=l.anulado}});return n};
-  if(d.k==='reg'){if(!S.people.some(x=>x.id===d.pid)){toast('A pessoa desses registros não está neste celular');return false}const n=mergeLogs(d.logs);S.cur=d.pid;toast(n+' registro(s) novo(s) de '+(d.de||'cuidador'));return}
-  if(d.k!=='conv'){toast('Código não reconhecido');return false}
+  if(d.k==='reg'){if(!S.people.some(x=>x.id===d.pid))return {ok:false,msg:'A pessoa desses registros não está neste celular'};const n=mergeLogs(d.logs);S.cur=d.pid;return {ok:true,msg:n+' registro(s) novo(s) de '+(d.de||'cuidador')}}
+  if(d.k!=='conv')return {ok:false,msg:'Código não reconhecido'};
   const pid=d.pessoa.id,ex=S.people.find(x=>x.id===pid);
-  if(ex&&ex.papel!=='usuario'&&ex.papel!=='familiar'&&d.papel){toast('Este celular é a administração de '+curto(ex.nome)+'. Para testar, use "Ver como familiar" na Ficha.');return false}
-  if(ex){const papel=ex.papel,an=ex.adminNome;Object.assign(ex,d.pessoa,{papel,adminNome:(papel==='usuario'||papel==='familiar')?d.de:an})}
+  if(ex&&ex.papel!=='usuario'&&ex.papel!=='familiar'&&d.papel)return {ok:false,msg:'Este celular é a administração de '+curto(ex.nome)+'. Para testar, use "Ver como familiar" na Ficha.'};
+  if(ex){const papel=ex.papel,an=ex.adminNome,fm=ex.fotoMini;Object.assign(ex,d.pessoa,{fotoMini:d.pessoa.fotoMini||fm,papel,adminNome:(papel==='usuario'||papel==='familiar')?d.de:an})}
   else S.people.push(Object.assign({},d.pessoa,{papel:d.papel==='familiar'?'familiar':'usuario',adminNome:d.de}));
   const keepEst=ofPid(S.est,pid);
   if(!ex||ex.papel==='usuario'||ex.papel==='familiar'){['meds','rot','passos','tur'].forEach(k=>{S[k]=S[k].filter(x=>x.pid!==pid).concat(d[k]||[])});S.est=S.est.filter(x=>x.pid!==pid).concat((d.est||[]).map(i=>{const o2=keepEst.find(k=>k.id===i.id);return o2?Object.assign(i,{qtd:o2.qtd,cons:o2.cons}):i}));if(!ex)S.fam=d.fam||S.fam}
-  mergeLogs(d.logs);S.cur=pid;toast(ex?'Atualização recebida':(d.papel==='familiar'?'Pronto! Você agora acompanha ':'Pronto! Você agora cuida de ')+curto(d.pessoa.nome));
- });
-}
+  mergeLogs(d.logs);S.cur=pid;return {ok:true,msg:ex?'Atualização recebida':(d.papel==='familiar'?'Pronto! Você agora acompanha ':'Pronto! Você agora cuida de ')+curto(d.pessoa.nome)};
+}}
 const zap=t=>{let d=String(t||'').replace(/\D/g,'');if(d.length>=10&&d.length<=11)d='55'+d;return d};
 function idade(n){if(!n)return '';const b=new Date(n+'T12:00'),h=new Date();let a=h.getFullYear()-b.getFullYear();if(h<new Date(h.getFullYear(),b.getMonth(),b.getDate()))a--;return a>0?a+' anos':''}
 function sosSheet(){
@@ -1079,7 +1091,7 @@ const A={
  phZoom:(i,b)=>{const f=b.closest('[data-phb]')._files[+i];($('dlg').open?$('dlg'):document.body).appendChild($('zoom'));$('zimg').src=URL.createObjectURL(f);$('zoom').classList.add('on');return 1},
  rec:(v,b)=>{const box=b.closest('[data-rec]');if(REC&&REC.box===box)recStop();else if(!REC)recStart(box);return 1},
  recDel:(v,b)=>{recSet(b.closest('[data-rec]'),null);return 1},
- recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0)},avaliar:()=>{avalForm();return 1},avaliarN:n=>{avalForm(+n);return 1},doar:()=>{doarSheet();return 1},verFoto:()=>{verFoto();return 1},fotoTam:k=>{S.set.fotoTam=k;save();render();verFoto();return 1},copiarPix:()=>{navigator.clipboard?.writeText(DOACAO.pix).then(()=>toast('Chave PIX copiada'),()=>toast('Copie a chave manualmente'));return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},verComo:k=>{VC=k||'';scrollTo(0,0);toast(VC?'Modo de teste ligado':'Você voltou a ser administrador')},convCuid:()=>{conviteGera('usuario');return 1},convFam:()=>{conviteGera('familiar');return 1},enviarReg:()=>{enviarReg();return 1},
+ recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0);if(S.set.pendConv){const c=S.set.pendConv;delete S.set.pendConv;unpackZ(c).then(d=>{const r=importar(d);save();toast(r.msg);BEMV=true;render()}).catch(()=>toast('Este link de convite está incompleto. Peça outro.'))}},avaliar:()=>{avalForm();return 1},avaliarN:n=>{avalForm(+n);return 1},doar:()=>{doarSheet();return 1},verFoto:()=>{verFoto();return 1},fotoTam:k=>{S.set.fotoTam=k;save();render();verFoto();return 1},copiarPix:()=>{navigator.clipboard?.writeText(DOACAO.pix).then(()=>toast('Chave PIX copiada'),()=>toast('Copie a chave manualmente'));return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},verComo:k=>{VC=k||'';scrollTo(0,0);toast(VC?'Modo de teste ligado':'Você voltou a ser administrador')},convCuid:()=>{conviteGera('usuario');return 1},convFam:()=>{conviteGera('familiar');return 1},enviarReg:()=>{enviarReg();return 1},
  addPasso:()=>{passoForm();return 1},editPasso:id=>{passoForm(S.passos.find(x=>x.id===id));return 1},delPasso:id=>{S.passos=S.passos.filter(x=>x.id!==id);S.rot.forEach(r=>{if(r.guia==='c:'+id)r.guia=''});closeSheet()},
  sair:()=>{A.delPerson(null,null,1);return 1},editPerson:()=>{personForm(P());return 1},
  delPerson:(a,b,force)=>{const p=P();ask((force?'Sair do cadastro de ':'Remover ')+esc(p.nome)+' deste celular? Os registros daqui serão apagados.',()=>{S.people=S.people.filter(x=>x.id!==p.id);['meds','rot','logs','docs','est','tur','passos','dietas'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==p.id));S.cur=S.people[0]?.id||null});return 1},
@@ -1179,8 +1191,12 @@ function render(){
  if(BEMV&&S.people.length){$('main').innerHTML=bemVindoView()+rodape();hydrate();return}
  $('main').innerHTML=(VC&&ADM0()?`<div class="wrap" style="margin-top:10px"><div class="card" style="padding:10px 14px;border-left:5px solid var(--acc)"><div><b>Teste: vendo como ${VC==='familiar'?'Familiar':'Cuidador(a)'}</b><br><span class="mut">É assim que essa pessoa vê o app.</span></div><button type="button" class="btn sm" style="margin-top:8px" data-act="verComo" data-id="">Voltar a ser administrador</button></div></div>`:'')+(OB()?`<div class="wrap" style="margin-top:10px"><div class="card" style="padding:10px 14px;border-left:5px solid var(--pri)"><b>Modo acompanhamento</b> · você vê tudo o que a cuidadora registra, mas não registra nem muda nada.</div></div>`:'')+V[r]()+rodape();hydrate();
 }
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-BEMV=precisaBV();render();setInterval(tick,20000);
+addEventListener('hashchange',()=>{if(/^#c=/.test(location.hash)){linkConvite();return}render();scrollTo(0,0)});
+BEMV=!!(S.set.termos&&S.people.length);
+async function linkConvite(){const m=location.hash.match(/^#c=([A-Za-z0-9_-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+ if(!S.set.termos){S.set.pendConv=m[1];save();return}
+ try{const r=importar(await unpackZ(m[1]));save();toast(r.msg);if(r.ok){BEMV=true;render()}}catch(e){toast('Este link de convite está incompleto. Peça outro.')}}
+linkConvite();render();setInterval(tick,20000);
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 addEventListener('pointerdown',()=>{S.set.lastUse=Date.now()},{capture:true,passive:true});
 addEventListener('pagehide',()=>{S.set.lastUse=Date.now();save()});

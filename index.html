@@ -130,6 +130,7 @@ dialog input,dialog select,dialog textarea,.fld{border:1px solid var(--line);bac
 .opts label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:48px;font-weight:700}
 .opts input{width:auto;min-height:0}
 .photo{border:2px dashed var(--pri);border-radius:16px;padding:14px;text-align:center;font-weight:800;color:var(--pri)}
+.rec{display:flex;flex-direction:column;align-items:center;gap:8px}
 .fotoav{display:block;text-align:left;font-weight:600;font-size:.88rem;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px;padding:8px 10px}
 .step{font-size:1.35rem;font-weight:800;line-height:1.35;min-height:8rem}
 .toast{position:fixed;left:50%;bottom:6rem;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
@@ -187,7 +188,21 @@ async function shrink(file){
 }
 async function savePhotos(files){const ids=[];for(const f of [].concat(files||[])){if(!f||!f.size||!/^image\//.test(f.type))continue;try{const id='f'+uid();await putPh(id,await shrink(f));ids.push(id)}catch(e){}}return ids}
 async function saveAudio(files){const ids=[];for(const f of [].concat(files||[])){if(!f||!f.size||!/^audio\//.test(f.type))continue;if(f.size>10e6){toast('Áudio muito longo (máx. ~5 min)');continue}const v=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(f)});if(v){const id='a'+uid();await putPh(id,v);ids.push(id)}}return ids}
-const audioField=(lbl='Gravar ou anexar áudio (opcional)')=>`<label class="photo">${ic('mic')}<span>${lbl}</span><input type="file" name="audio" accept="audio/*" capture style="font-size:.9rem;font-weight:600;color:var(--ink)"></label>`;
+const audioField=(lbl='Recado em áudio (opcional)')=>`<div class="photo rec" data-rec>${ic('mic')}<span>${lbl}</span><div class="row" style="justify-content:center;gap:10px"><button type="button" class="btn acc" data-act="rec" style="min-width:9rem">● Gravar</button><b class="rec-t" style="font-variant-numeric:tabular-nums;min-width:3rem">0:00</b></div><audio class="rec-a" controls hidden style="width:100%;height:44px"></audio><button type="button" class="btn sm lt rec-d" data-act="recDel" hidden>Apagar e gravar de novo</button><input type="file" name="audio" accept="audio/*" capture hidden><button type="button" class="x rec-alt" data-act="recAlt" style="font-size:.82rem;width:auto;min-height:36px;text-decoration:underline">Não gravou? Usar o gravador do celular</button></div>`;
+let REC=null;
+function recUI(box,st){const b=box.querySelector('[data-act=rec]');b.textContent=st==='on'?'■ Parar':'● Gravar';b.classList.toggle('acc',st!=='on');b.classList.toggle('ok',st==='on')}
+function recSet(box,file){const inp=box.querySelector('input[name=audio]');try{const dt=new DataTransfer();if(file)dt.items.add(file);inp.files=dt.files}catch(e){box._file=file}const a=box.querySelector('.rec-a');if(file){a.src=URL.createObjectURL(file);a.hidden=false;box.querySelector('.rec-d').hidden=false}else{a.hidden=true;a.removeAttribute('src');box.querySelector('.rec-d').hidden=true;box.querySelector('.rec-t').textContent='0:00'}}
+function recStop(){if(!REC)return;try{REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}clearInterval(REC.tm)}
+async function recStart(box){
+ if(!(navigator.mediaDevices&&window.MediaRecorder)){box.querySelector('input[name=audio]').click();return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('O microfone não foi liberado aqui. Abrindo o gravador do celular.');box.querySelector('input[name=audio]').click();return}
+ const tipo=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ const mr=new MediaRecorder(st,tipo?{mimeType:tipo}:{}),ch=[],t0=Date.now();
+ REC={mr,box,tm:setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);box.querySelector('.rec-t').textContent=Math.floor(s/60)+':'+pad(s%60);if(s>=300)recStop()},250)};
+ mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(REC&&REC.tm);const mt=mr.mimeType||tipo||'audio/webm',ext=/mp4|aac/.test(mt)?'m4a':'webm',d=new Date(),p=P();const nome=`Recado Acolhida ${p?curto(p.nome)+' ':''}${pad(d.getDate())}-${pad(d.getMonth()+1)} ${pad(d.getHours())}h${pad(d.getMinutes())}.${ext}`;recSet(box,new File(ch,nome,{type:mt.split(';')[0]}));recUI(box,'off');REC=null;toast('Áudio gravado. Ouça antes de salvar, se quiser.')};
+ mr.start(1000);recUI(box,'on');
+}
 const audios=ids=>ids&&ids.length?`<div class="auds">${ids.map(i=>`<audio controls preload="none" data-au="${esc(i)}"></audio>`).join('')}</div>`:'';
 const thumbs=ids=>ids&&ids.length?`<div class="thumbs">${ids.map(i=>`<img data-ph="${esc(i)}" alt="Foto" data-act="zoom" data-id="${esc(i)}">`).join('')}</div>`:'';
 function hydrate(){document.querySelectorAll('audio[data-au]:not([src])').forEach(async a=>{const v=await getPh(a.dataset.au);if(v)a.src=v;else a.replaceWith(Object.assign(document.createElement('span'),{className:'mut',textContent:'Áudio gravado em outro celular'}))});document.querySelectorAll('img[data-ph]:not([src])').forEach(async im=>{const v=await getPh(im.dataset.ph);if(v)im.src=v;else im.alt='Foto não está neste aparelho'})}
@@ -553,8 +568,8 @@ function sheet(title,body,fn,extra=''){
  $('dform').innerHTML=`<div class="row"><h2 class="sp">${title}</h2><button type="button" class="x" data-act="close" aria-label="Fechar">×</button></div>${body}<div class="row">${extra}<span class="sp"></span><button type="button" class="btn lt" data-act="close">Cancelar</button><button class="btn" type="submit">Salvar</button></div>`;
  onSub=fn;openDlg();hydrate();
 }
-function closeSheet(){const d=$('dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
-function formObj(){const fd=new FormData($('dform')),o={};for(const [k,v] of fd){if(o[k]!==undefined)o[k]=[].concat(o[k],v);else o[k]=v}return o}
+function closeSheet(){recStop();const d=$('dlg');try{d.close()}catch(e){d.removeAttribute('open')}}
+function formObj(){const fd=new FormData($('dform')),o={};for(const [k,v] of fd){if(o[k]!==undefined)o[k]=[].concat(o[k],v);else o[k]=v}$('dform').querySelectorAll('[data-rec]').forEach(b=>{if(b._file)o.audio=[].concat(o.audio||[],b._file)});return o}
 const somSel=v=>`<label>Som do alarme<div class="row"><select name="som" class="sp">${Object.entries(SONS).map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('')}</select><button type="button" class="btn sm lt" data-act="testsom">Ouvir</button></div></label>`;
 
 function personForm(p){
@@ -835,7 +850,10 @@ function exemplo(){
 
 /* ---------- ações ---------- */
 const A={
- pick:id=>{S.cur=id},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0)},avaliar:()=>{avalForm();return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},enviarReg:()=>{enviarReg();return 1},
+ pick:id=>{S.cur=id},
+ rec:(v,b)=>{const box=b.closest('[data-rec]');if(REC&&REC.box===box)recStop();else if(!REC)recStart(box);return 1},
+ recDel:(v,b)=>{recSet(b.closest('[data-rec]'),null);return 1},
+ recAlt:(v,b)=>{b.closest('[data-rec]').querySelector('input[name=audio]').click();return 1},aceitar:()=>{if(!$('aceito')?.checked){toast('Marque que leu e entendeu');return 1}S.set.termos=Date.now();scrollTo(0,0)},avaliar:()=>{avalForm();return 1},sos:()=>{sosSheet();return 1},sosGuia:()=>{closeSheet();gtab='emerg';location.hash='guia';render();return 1},addPerson:()=>{escolhaPessoa();return 1},novaPessoa:()=>{closeSheet();personForm();return 1},colar:()=>{closeSheet();colar();return 1},convite:()=>{convite();return 1},enviarReg:()=>{enviarReg();return 1},
  addPasso:()=>{passoForm();return 1},editPasso:id=>{passoForm(S.passos.find(x=>x.id===id));return 1},delPasso:id=>{S.passos=S.passos.filter(x=>x.id!==id);S.rot.forEach(r=>{if(r.guia==='c:'+id)r.guia=''});closeSheet()},
  sair:()=>{A.delPerson(null,null,1);return 1},editPerson:()=>{personForm(P());return 1},
  delPerson:(a,b,force)=>{const p=P();ask((force?'Sair do cadastro de ':'Remover ')+esc(p.nome)+' deste celular? Os registros daqui serão apagados.',()=>{S.people=S.people.filter(x=>x.id!==p.id);['meds','rot','logs','docs','est','tur','passos'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==p.id));S.cur=S.people[0]?.id||null});return 1},
@@ -883,7 +901,7 @@ document.addEventListener('click',e=>{
  if(!r){save();render()}
 });
 $('dform').addEventListener('submit',async e=>{
- e.preventDefault();if(!onSub){closeSheet();return}
+ e.preventDefault();if(REC){toast('Toque em Parar antes de salvar');return}if(!onSub){closeSheet();return}
  const btn=$('dform').querySelector('[type=submit]');if(btn){btn.disabled=true;btn.textContent='Salvando…'}
  let r;try{r=await onSub(formObj())}catch(err){r=false;toast('Não deu para salvar')}
  if(r===false){if(btn){btn.disabled=false;btn.textContent='Salvar'}return}
@@ -891,6 +909,7 @@ $('dform').addEventListener('submit',async e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.name==='audio'&&t.closest('[data-rec]')&&t.files&&t.files[0]){const box=t.closest('[data-rec]'),a=box.querySelector('.rec-a');a.src=URL.createObjectURL(t.files[0]);a.hidden=false;box.querySelector('.rec-d').hidden=false;return}
  if(t.dataset.learn){S.learn[t.dataset.learn]=t.checked;save();render()}
  else if(t.id==='vday'){vday=t.value||today();render()}
  else if(t.id==='byname'){S.set.by=t.value.trim();save()}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#234368">
+<meta name="theme-color" content="#f3f0ea">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://acolhidaapp.com.br/">
 <link rel="icon" href="favicon.png">
@@ -18,6 +18,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f4fa,#0e1322);--card:light-dark(#fff,#18203a);--ink:light-dark(#121830,#eef1fa);--mut:light-dark(#4f5a7e,#a7afca);--pri:light-dark(#2340a0,#8aa3ff);--band:light-dark(#2340a0,#16245a);--acc:#e8572e;--ok:light-dark(#17784a,#5fd39a);--warn:light-dark(#a34200,#ffae7a);--line:light-dark(#d9deec,#2a3456);--soft:light-dark(#e6ebfa,#222c4d);--bink:#fff;--onpri:#fff;--onacc:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.t-acolhida{color-scheme:light;--bg:#f3f0ea;--card:#fdfcfa;--ink:#1b2a3e;--mut:#56627a;--pri:#234368;--band:#f3f0ea;--bink:#234368;--acc:#D65A31;--onacc:#fff;--ok:#2f6b4f;--warn:#b5541a;--line:#e3ddd2;--soft:#e9e4da}
 :root.t-areia{color-scheme:light;--bg:#ece6da;--card:#f8f5ef;--ink:#1e2b27;--mut:#5b6660;--pri:#1f4a40;--band:#e3dccd;--bink:#1f4a40;--acc:#F07A2B;--onacc:#2b1405;--ok:#2f6b4f;--warn:#b5541a;--line:#e2dacc;--soft:#e7e0d3}
 :root.t-marinho{color-scheme:dark;--bg:#152440;--card:#1b2d4f;--ink:#f1ece2;--mut:#bdb6a8;--pri:#B8904A;--onpri:#152440;--band:#efe9dd;--bink:#152440;--acc:#B8904A;--onacc:#152440;--ok:#3f7d5c;--warn:#c98a4e;--line:#263c63;--soft:#22385e}
 :root.t-claro{color-scheme:light}:root.t-escuro{color-scheme:dark}
@@ -46,7 +47,7 @@ header.top{background:var(--band);color:var(--bink);padding:12px 0 14px}
 
 .sos{background:var(--acc);color:var(--onacc);text-decoration:none;border-radius:99px;padding:.45rem .9rem;font-weight:900;min-height:44px;display:inline-flex;align-items:center}
 </style>
-<header class="top"><div class="wrap"><div class="topbar"><div class="brand" style="display:flex;align-items:center;gap:8px"><img src="data:image/jpeg;base64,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" alt="" width="34" height="34" style="border-radius:9px">Acolhida</div><div class="who" id="who"></div></div></div></header>
+<header class="top"><div class="wrap"><div class="topbar"><div class="brand" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"><div class="logoc"></div><div class="logoh"></div></div><div class="who" id="who"></div></div></div></header>
 
 <style>
 .hero{background:var(--band);color:var(--bink);padding:4px 0 26px;margin-bottom:18px}
@@ -135,8 +136,9 @@ dialog input,dialog select,dialog textarea,.fld{border:1px solid var(--line);bac
 .phx{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:0;background:var(--acc);color:var(--onacc);font-weight:900;font-size:1.1rem;line-height:1}
 .logoc{width:min(100%,340px);aspect-ratio:720/255;background:var(--logoc) left center/contain no-repeat;margin:6px 0 14px}
 .logoh{display:none}
-:root.t-marinho .logoc,:root.t-escuro .logoc{display:none}:root.t-marinho .logoh,:root.t-escuro .logoh{display:block}
-@media (prefers-color-scheme:dark){:root.t-auto .logoc{display:none}:root.t-auto .logoh{display:block}}
+:root:not(.t-acolhida):not(.t-areia):not(.t-marinho) .logoc{display:none}:root:not(.t-acolhida):not(.t-areia):not(.t-marinho) .logoh{display:block}
+.brand .logoc,.brand .logoh{width:auto;height:clamp(60px,17vw,76px);margin:0}
+header.top .topbar{justify-content:space-between}
 .logoh{width:min(100%,330px);aspect-ratio:640/216;background:currentColor;-webkit-mask:var(--logoh) left center/contain no-repeat;mask:var(--logoh) left center/contain no-repeat;margin:6px 0 14px}
 .rec{display:flex;flex-direction:column;align-items:center;gap:8px}
 .fotoav{display:block;text-align:left;font-weight:600;font-size:.88rem;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px;padding:8px 10px}
@@ -154,7 +156,7 @@ dialog input,dialog select,dialog textarea,.fld{border:1px solid var(--line);bac
 <script>
 {
 const K='cuidarmais_v1';
-const blank=()=>({people:[],cur:null,meds:[],rot:[],logs:[],docs:[],est:[],tur:[],passos:[],learn:{},fam:{admin:{},mem:[]},set:{fs:19,tema:'areia'}});
+const blank=()=>({people:[],cur:null,meds:[],rot:[],logs:[],docs:[],est:[],tur:[],passos:[],learn:{},fam:{admin:{},mem:[]},set:{fs:19,tema:'acolhida'}});
 let S=blank();
 try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.people)){S=Object.assign(blank(),d);S.set=Object.assign(blank().set,d.set||{});S.fam=Object.assign(blank().fam,d.fam||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Memória do celular cheia: faça backup')}};
@@ -177,8 +179,9 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 
 /* ---------- aparência ---------- */
 const FS=[[16,'Normal'],[19,'Grande'],[22,'Muito grande'],[26,'Enorme']];
-const TEMAS=[['areia','Areia e pinho'],['marinho','Marinho e ouro'],['claro','Claro'],['escuro','Escuro'],['suave','Suave'],['contraste','Alto contraste'],['auto','Automático']];
-if(!S.set.pal){S.set.pal=1;if(S.set.tema==='auto')S.set.tema='areia'}
+const TEMAS=[['acolhida','Acolhida (cores do logo)'],['areia','Areia e pinho'],['marinho','Marinho e ouro'],['claro','Claro'],['escuro','Escuro'],['suave','Suave'],['contraste','Alto contraste'],['auto','Automático']];
+if(!S.set.pal){S.set.pal=1;if(S.set.tema==='auto')S.set.tema='acolhida'}
+if(S.set.pal<2){S.set.pal=2;if(S.set.tema==='areia')S.set.tema='acolhida'}
 function applyLook(){const h=document.documentElement;h.style.fontSize=S.set.fs+'px';TEMAS.forEach(([k])=>h.classList.toggle('t-'+k,S.set.tema===k))}
 applyLook();
 
@@ -339,7 +342,7 @@ function termosView(){return `<div class="hero"><div class="wrap"><div class="lo
 V.hoje=()=>{
  const p=P();
  if(!p)return `<div class="hero"><div class="wrap"><div class="logoc" role="img" aria-label="Acolhida · Cuidado e Rotina Diária"></div><div class="logoh" aria-hidden="true"></div><h1>Bem-vindo à Acolhida</h1><p>A agenda e o diário de quem cuida de idosos, pessoas acamadas e pessoas com deficiência.</p><div class="row" style="margin-top:14px"><button class="btn wh" data-act="novaPessoa">Cadastrar ${TERMO().um}</button><button class="btn wh" data-act="colar">Recebi um convite</button><button class="btn acc" data-act="exemplo">Ver com exemplo</button></div></div></div>
- <div class="wrap"><section class="blk card"><h3>Escolha o tamanho da letra</h3><div class="seg" style="margin-top:10px">${FS.map(([v,n])=>`<button class="${S.set.fs===v?'on':''}" data-act="setfs" data-id="${v}" style="font-size:${v}px">${n}</button>`).join('')}</div><h3 style="margin-top:14px">Cores</h3><div class="seg" style="margin-top:10px">${TEMAS.slice(0,2).map(([k,n])=>`<button class="${S.set.tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>
+ <div class="wrap"><section class="blk card"><h3>Escolha o tamanho da letra</h3><div class="seg" style="margin-top:10px">${FS.map(([v,n])=>`<button class="${S.set.fs===v?'on':''}" data-act="setfs" data-id="${v}" style="font-size:${v}px">${n}</button>`).join('')}</div><h3 style="margin-top:14px">Cores</h3><div class="seg" style="margin-top:10px">${TEMAS.slice(0,3).map(([k,n])=>`<button class="${S.set.tema===k?'on':''}" data-act="settema" data-id="${k}">${n}</button>`).join('')}</div></section>
  <div class="card"><h3>O que dá para fazer</h3><ul><li>Agenda de remédios e rotinas com alarme: banho, virar, sentar, dieta e água por sonda ou pela boca.</li><li>Foto da posição depois de virar, da receita e da visita da EMAD.</li><li>Prontuário com tudo o que aconteceu, dia a dia.</li><li>Resumo para a família pelo WhatsApp.</li><li>Guia passo a passo dos cuidados, com vídeos.</li></ul><p class="mut" style="margin:0">Os dados ficam guardados só neste celular.</p></div></div>`;
  const lt=logsOf(p.id,today());let hero;const iv=+p.decubito||0;
  if(iv){

@@ -618,11 +618,11 @@ function nuvemAgendar(ms=15000){if(!nuvemOn())return;clearTimeout(NVT);NVT=setTi
 async function nuvemEnviar(manual){if(!nuvemOn()||NVB)return;NVB=true;const n=NV();try{
  const raw=b64u8(n.k),uidv=n.sess.uid;
  // fotos e áudios novos (uma vez cada)
- const up=new Set(n.up||[]);for(const id of idsMidia()){if(up.has(id))continue;const v=await getPh(id);if(!v)continue;const blob=await cifra(raw,new TextEncoder().encode(v));
+ const up=new Set(n.up||[]);for(const id of idsMidia()){if(up.has(id))continue;const v=await getPh(id);if(!v)continue;const blob=await cifra(raw,midiaBytes(v));
   await sbFetch(`/storage/v1/object/cofre/${uidv}/${id}`,{method:'POST',headers:{'Content-Type':'application/octet-stream','x-upsert':'true'},body:blob});up.add(id);n.up=[...up];save()}
  // conflito: outro celular escreveu depois?
- const cur=await sbFetch(`/rest/v1/cofres?select=versao,dados&owner=eq.${uidv}`);
- if(cur&&cur[0]){let hd={};try{hd=JSON.parse(cur[0].dados).h||{}}catch(e){}if(hd.dev&&hd.dev!==DEV&&cur[0].versao>(n.ver||0)){n.conflito=1;save();if(manual)toast('Esta conta foi usada em outro celular. Veja em Ajustes.');return}}
+ const cur=await sbFetch(`/rest/v1/cofres?select=versao&owner=eq.${uidv}`);
+ if(cur&&cur[0]&&cur[0].versao>(n.ver||0)){n.conflito=1;save();if(manual)toast('Esta conta foi usada em outro celular. Veja em Ajustes.');return}
  const copia=JSON.parse(JSON.stringify(S));delete copia.set.nuvem;
  const z=new TextEncoder().encode(await packZ(copia)),c=await cifra(raw,z),ver=Math.max(n.ver||0,cur&&cur[0]?cur[0].versao:0)+1;
  const dados=JSON.stringify({h:{v:1,dev:DEV,ts:Date.now(),w1:n.w1,w2:n.w2},d:u8b64(c)});
@@ -658,9 +658,11 @@ function nvEntrarSheet(){
   if(temAqui&&!confirm('Trazer os dados da nuvem para este celular? Os dados que estão aqui agora serão substituídos.')){n.ver=0;save();toast('Conta conectada. Os dados deste celular serão enviados.');nuvemAgendar(500);return}
   try{await nuvemRestaurar(raw,env,n);if(o.rec&&o.pw)nuvemAgendar(800)}catch(e){toast('Não deu para abrir os dados: '+e.message)}
  });$('dform').querySelector('[type=submit]').textContent='Entrar';}
+function midiaBytes(v){const m=/^data:([^,|]*?);base64,(.*)$/s.exec(v);if(!m)return new TextEncoder().encode(v);const h=new TextEncoder().encode('B|'+m[1]+'|'),b=b64u8(m[2].replace(/\s/g,'').replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_')),o=new Uint8Array(h.length+b.length);o.set(h);o.set(b,h.length);return o}
+function midiaTexto(u){if(u[0]===66&&u[1]===124){let i=2;while(i<u.length&&u[i]!==124)i++;const mime=new TextDecoder().decode(u.slice(2,i));const b=u.slice(i+1);let s='';for(let k=0;k<b.length;k+=8192)s+=String.fromCharCode.apply(null,b.subarray(k,k+8192));return 'data:'+mime+';base64,'+btoa(s)}return new TextDecoder().decode(u)}
 async function nuvemRestaurar(raw,env,n){toast('Baixando seus dados…');
  const d=await unpackZ(new TextDecoder().decode(await decifra(raw,b64u8(env.d))));const keep=S.set.nuvem;S=Object.assign(blank(),d);S.set=Object.assign(blank().set,d.set||{},{nuvem:keep});
- let nf=0;for(const id of idsMidia()){try{const r=await fetch(`${SB_URL}/storage/v1/object/cofre/${n.sess.uid}/${id}`,{headers:{apikey:SB_KEY,Authorization:'Bearer '+n.sess.access_token}});if(r.ok){await putPh(id,new TextDecoder().decode(await decifra(raw,new Uint8Array(await r.arrayBuffer()))));nf++}}catch(e){}}
+ let nf=0;for(const id of idsMidia()){try{const r=await fetch(`${SB_URL}/storage/v1/object/cofre/${n.sess.uid}/${id}`,{headers:{apikey:SB_KEY,Authorization:'Bearer '+n.sess.access_token}});if(r.ok){await putPh(id,midiaTexto(await decifra(raw,new Uint8Array(await r.arrayBuffer()))));nf++}}catch(e){}}
  S.set.nuvem.up=idsMidia();save();applyLook();BEMV=true;render();toast('Tudo de volta ✓ ('+S.people.length+' pessoa(s), '+nf+' fotos/áudios)')}
 // link "nova senha" que chega por e-mail
 async function nuvemLinkSenha(){const h=location.hash;if(!/type=recovery/.test(h)||!/access_token=/.test(h))return;const q=new URLSearchParams(h.slice(1));history.replaceState(null,'',location.pathname+location.search);

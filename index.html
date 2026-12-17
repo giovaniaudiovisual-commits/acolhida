@@ -1008,6 +1008,7 @@ async function salaGarantir(p){const sa=SY()[p.id];if(sa&&sa.id)return sa;
  const a=segNovo(),c=segNovo(),f=segNovo(),k=u8b64(crypto.getRandomValues(new Uint8Array(32)));const s=await sySess();
  const id=await syReq('/rest/v1/rpc/sala_criar',{method:'POST',body:JSON.stringify({p_adm:a,p_cuid:c,p_fam:f})},s.access_token);
  SY()[p.id]={id,k,seg:a,sc:c,sf:f,papel:'admin',uid:s.uid,ult:0,env:{}};save();setTimeout(()=>syncAgora(),300);return SY()[p.id]}
+function curtoConv(p,papel,gastos,de,sala){const o={k:'conv3',v:3,p:p.id,n:p.nome,papel:papel==='familiar'?'familiar':'usuario',de,sala};if(papel==='familiar'&&gastos){const sa=SY()[p.id];if(!sa.kg){sa.kg=u8b64(crypto.getRandomValues(new Uint8Array(32)));sa.gh='';save()}o.kg=sa.kg}return o}
 function salaDoConvite(pid,papel){const sa=SY()[pid];if(!sa||!sa.id||sa.papel!=='admin')return null;return {id:sa.id,k:sa.k,seg:papel==='familiar'?sa.sf:sa.sc}}
 function salaReceber(pid,sala,papel){if(!sala||!sala.id||!sala.k||!sala.seg)return;const old=SY()[pid];
  SY()[pid]=(old&&old.id===sala.id)?Object.assign(old,{k:sala.k,seg:sala.seg,papel}):{id:sala.id,k:sala.k,seg:sala.seg,papel,uid:null,ult:0,env:{}};setTimeout(()=>syncAgora(),400)}
@@ -1020,10 +1021,12 @@ async function syncAgora(){if(SYST.busy||!navigator.onLine)return;const ids=Obje
    // 1) envia o que mudou
    if(papel!=='familiar'){const lim=Date.now()-30*864e5,ch=[];logsOf(pid,null,true).filter(l=>l.t>lim).forEach(l=>{const x={...l,fotos:[],teveFoto:!!(l.fotos&&l.fotos.length)},h=hh(JSON.stringify({...x,teveFoto:0}));if(sa.env[l.id]!==h)ch.push([x,h])});
     for(let i=0;i<ch.length;i+=120){const pc=ch.slice(i,i+120);await syApi('/rest/v1/sala_eventos',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sala_id:sa.id,dados:await syCifra(sa.k,{t:'logs',de:S.set.by||'',ls:pc.map(x=>x[0])})})});pc.forEach(x=>sa.env[x[0].id]=x[1]);mud=true}
+    if(papel==='admin'&&sa.kg){const gs=ofPid(S.gastos||[],pid).map(g=>({...g,fotos:[],teveFoto:!!(g.fotos&&g.fotos.length)})),h=hh(JSON.stringify(gs));if(sa.gh!==h){await syApi('/rest/v1/sala_eventos',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sala_id:sa.id,dados:await syCifra(sa.kg,{t:'gastos',gs})})});sa.gh=h;mud=true}}
     if(papel==='admin'){const pl=planoDe(p),h=hh(JSON.stringify(pl));if(sa.ph!==h){await syApi('/rest/v1/sala_eventos',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({sala_id:sa.id,dados:await syCifra(sa.k,{t:'plano',de:S.set.by||S.fam.admin.n||'',d:pl})})});sa.ph=h;mud=true}}}
    // 2) recebe o que os outros mandaram
    let pap=null;for(let volta=0;volta<10;volta++){const evs=await syApi(`/rest/v1/sala_eventos?sala_id=eq.${sa.id}&id=gt.${sa.ult||0}&order=id.asc&limit=100&select=id,autor,dados`);if(!evs||!evs.length)break;
-    for(const ev of evs){sa.ult=ev.id;mud=true;if(ev.autor===s.uid)continue;let o;try{o=await syDecifra(sa.k,ev.dados)}catch(e){continue}
+    for(const ev of evs){sa.ult=ev.id;mud=true;if(ev.autor===s.uid)continue;let o;try{o=await syDecifra(sa.k,ev.dados)}catch(e){if(!sa.kg)continue;try{o=await syDecifra(sa.kg,ev.dados)}catch(e2){continue}}
+     if(o.t==='gastos'){if(papel==='familiar'&&sa.kg){S.gastos=(S.gastos||[]).filter(x=>x.pid!==pid).concat((o.gs||[]).filter(g=>g.pid===pid));p.verGastos=true}continue}
      if(o.t==='logs'){(o.ls||[]).forEach(l=>{if(!l||l.pid!==pid)return;const h=hh(JSON.stringify({...l,fotos:[],teveFoto:0})),ex=S.logs.find(x=>x.id===l.id);if(ex){const fo=ex.fotos||[];Object.assign(ex,l,{fotos:fo,teveFoto:l.teveFoto||ex.teveFoto})}else{S.logs.push({...l});novos++;quem=o.de||quem}sa.env[l.id]=h})}
      else if(o.t==='plano'&&papel!=='admin'){if(!pap){const ms=await syApi(`/rest/v1/sala_membros?sala_id=eq.${sa.id}&select=user_id,papel`);pap={};(ms||[]).forEach(m=>pap[m.user_id]=m.papel)}if(pap[ev.autor]==='admin'&&o.d&&o.d.pessoa&&o.d.pessoa.id===pid){aplicarPlano(pid,o.d,o.de)}}}
     if(evs.length<100)break}
@@ -1471,7 +1474,7 @@ async function conviteGera(papel,gastos){closeSheet();
  let sala=null;try{await salaGarantir(P());sala=salaDoConvite(P().id,papel)}catch(e){toast('Tempo real indisponível agora; o convite vai sem ele')}
  const p=P(),de=S.set.by||S.fam.admin.n||'',fm=await fotoPequena(p.fotoMini);
  const o={k:'conv',v:2,ts:Date.now(),de,papel,pessoa:Object.assign({},p,{papel:undefined,adminNome:undefined,fotoMini:fm||undefined}),meds:ofPid(S.meds,p.id).map(m=>({...m,fotos:[],cons:[]})),rot:ofPid(S.rot,p.id),passos:ofPid(S.passos,p.id),est:ofPid(S.est,p.id).map(i=>({...i,cons:[]})),tur:ofPid(S.tur,p.id),cons:ofPid(S.cons,p.id),profs:ofPid(S.profs,p.id),fam:S.fam,logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-7*864e5).map(l=>({...l,fotos:[]}))};if(sala)o.sala=sala;if(papel==='familiar'){o.verGastos=!!gastos;if(gastos)o.gastos=ofPid(S.gastos||[],p.id).map(g=>({...g,fotos:[],teveFoto:!!(g.fotos&&g.fotos.length)}))}
- textSheet(papel==='familiar'?'Convite para familiar':'Convite para cuidador(a)',`Olá! ${papel==='familiar'?'Você foi convidado(a) para acompanhar':'Você foi convidado(a) para registrar'} os cuidados de ${p.nome} no app Acolhida${papel==='familiar'?' (só acompanhamento, sem mudar nada'+(gastos?', incluindo os gastos':'')+')':''}.\n\nToque no link para entrar:\n${LINK}#c=${await packZ(o)}\n\nDepois, adicione o app à tela inicial do celular.\nGuarde esta mensagem: se trocar de celular ou reinstalar o app, é só tocar no link de novo.\nSe o link não abrir, abra a Acolhida, toque em "Recebi um convite" e cole esta mensagem inteira.`);
+ textSheet(papel==='familiar'?'Convite para familiar':'Convite para cuidador(a)',`Olá! ${papel==='familiar'?'Você foi convidado(a) para acompanhar':'Você foi convidado(a) para registrar'} os cuidados de ${p.nome} no app Acolhida${papel==='familiar'?' (só acompanhamento, sem mudar nada'+(gastos?', incluindo os gastos':'')+')':''}.\n\nToque no link para entrar:\n${LINK}#c=${await packZ(sala?curtoConv(p,papel,gastos,o.de,sala):o)}\n\nDepois, adicione o app à tela inicial do celular.\nGuarde esta mensagem: se trocar de celular ou reinstalar o app, é só tocar no link de novo.\nSe o link não abrir, abra a Acolhida, toque em "Recebi um convite" e cole esta mensagem inteira.`);
 }
 function enviarReg(){
  const p=P(),o={k:'reg',v:1,ts:Date.now(),pid:p.id,nome:p.nome,de:S.set.by||'',logs:logsOf(p.id,null,true).filter(l=>l.t>Date.now()-30*864e5).map(l=>({...l,fotos:[],teveFoto:!!(l.fotos&&l.fotos.length)}))};
@@ -1486,6 +1489,12 @@ function colar(){
 function importar(d){{
   const mergeLogs=ls=>{let n=0;(ls||[]).forEach(l=>{const ex=S.logs.find(x=>x.id===l.id);if(!ex){S.logs.push(l);n++}else if(l.anulado&&!ex.anulado){ex.anulado=l.anulado}});return n};
   if(d.k==='reg'){if(!S.people.some(x=>x.id===d.pid))return {ok:false,msg:'A pessoa desses registros não está neste celular'};const n=mergeLogs(d.logs);S.cur=d.pid;return {ok:true,msg:n+' registro(s) novo(s) de '+(d.de||'cuidador')}}
+  if(d.k==='conv3'){const pid=d.p;let ex=S.people.find(x=>x.id===pid);const pap=d.papel==='familiar'?'familiar':'usuario';
+   if(ex&&ex.papel!=='usuario'&&ex.papel!=='familiar')return {ok:false,msg:'Este celular é a administração de '+curto(ex.nome)+'. Para testar, use "Ver como familiar" na Ficha.'};
+   if(!ex){ex={id:pid,nome:d.n||'Pessoa cuidada',papel:pap,adminNome:d.de||''};S.people.push(ex)}else{ex.papel=pap;ex.adminNome=d.de||ex.adminNome}
+   S.cur=pid;salaReceber(pid,d.sala,pap==='familiar'?'familiar':'cuidador');const sa=SY()[pid];
+   if(pap==='familiar'){ex.verGastos=!!d.kg;if(d.kg)sa.kg=d.kg;else{delete sa.kg;S.gastos=(S.gastos||[]).filter(x=>x.pid!==pid)}}else{delete sa.kg;delete ex.verGastos;S.gastos=(S.gastos||[]).filter(x=>x.pid!==pid)}
+   return {ok:true,msg:'Convite recebido. Os dados chegam em alguns segundos…'}}
   if(d.k!=='conv')return {ok:false,msg:'Código não reconhecido'};
   const pid=d.pessoa.id,ex=S.people.find(x=>x.id===pid);
   if(ex&&ex.papel!=='usuario'&&ex.papel!=='familiar'&&d.papel)return {ok:false,msg:'Este celular é a administração de '+curto(ex.nome)+'. Para testar, use "Ver como familiar" na Ficha.'};

@@ -984,12 +984,12 @@ function gResumoTxt(p,M){const r=gastoResumo(p,M),L=['ACOLHIDA · Gastos de '+p.
 // Cada pessoa cuidada tem uma "sala". O servidor guarda só registros CIFRADOS; a chave viaja no link do convite.
 const SY=()=>S.set.sala||(S.set.sala={});
 const SYK='acolhida_sala_sess';
-let SYST={ok:null,err:'',ult:0,fila:0,busy:false};
+let SYST={ok:null,err:'',ult:0,fila:0,busy:false,desde:0};
 const hh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
 const segNovo=()=>u8b64(crypto.getRandomValues(new Uint8Array(24)));
 const sySessGet=()=>{try{return JSON.parse(localStorage.getItem(SYK))}catch(e){return null}},sySessSet=s=>{try{localStorage.setItem(SYK,JSON.stringify(s))}catch(e){}};
 async function syReq(path,opt={},tok){const h=Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},opt.headers||{});if(tok)h.Authorization='Bearer '+tok;
- const r=await fetch(SB_URL+path,Object.assign({},opt,{headers:h}));if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}const er=new Error(m||('Erro '+r.status));er.status=r.status;throw er}
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r;try{r=await fetch(SB_URL+path,Object.assign({},opt,{headers:h,signal:ac.signal}))}catch(e){const er=new Error(e&&e.name==='AbortError'?'a internet demorou para responder':'sem conexão');er.status=0;throw er}finally{clearTimeout(tm)}if(!r.ok){let m='';try{const j=await r.json();m=j.msg||j.message||j.error_description||j.error||''}catch(e){}const er=new Error(m||('Erro '+r.status));er.status=r.status;throw er}
  const t=await r.text();try{return t?JSON.parse(t):null}catch(e){return t}}
 async function sySess(){let s=sySessGet();
  if(s&&Date.now()/1000<(s.expires_at||0)-60)return s;
@@ -1013,7 +1013,7 @@ function salaDoConvite(pid,papel){const sa=SY()[pid];if(!sa||!sa.id||sa.papel!==
 function salaReceber(pid,sala,papel){if(!sala||!sala.id||!sala.k||!sala.seg)return;const old=SY()[pid];
  SY()[pid]=(old&&old.id===sala.id)?Object.assign(old,{k:sala.k,seg:sala.seg,papel}):{id:sala.id,k:sala.k,seg:sala.seg,papel,uid:null,ult:0,env:{}};setTimeout(()=>syncAgora(),400)}
 let SYT=null;const syncAgendar=(ms=3000)=>{if(!Object.keys(S.set.sala||{}).length)return;clearTimeout(SYT);SYT=setTimeout(()=>syncAgora().catch(()=>{}),ms)};
-async function syncAgora(){if(SYST.busy||!navigator.onLine)return;const ids=Object.keys(S.set.sala||{});if(!ids.length)return;SYST.busy=true;let novos=0,mud=false,quem='';
+async function syncAgora(){if(SYST.busy&&Date.now()-SYST.desde>60000)SYST.busy=false;if(SYST.busy||!navigator.onLine)return;SYST.desde=Date.now();const ids=Object.keys(S.set.sala||{});if(!ids.length)return;SYST.busy=true;let novos=0,mud=false,quem='';
  try{const s=await sySess();
   for(const pid of ids){const p=S.people.find(x=>x.id===pid),sa=SY()[pid];if(!p||!sa||!sa.id){continue}
    if(sa.uid!==s.uid){await syReq('/rest/v1/rpc/sala_entrar',{method:'POST',body:JSON.stringify({p_sala:sa.id,p_seg:sa.seg})},s.access_token);sa.uid=s.uid;mud=true}
@@ -1037,7 +1037,7 @@ async function syncAgora(){if(SYST.busy||!navigator.onLine)return;const ids=Obje
  if(mud){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{nuvemAgendar()}catch(e){}}
  if(novos){toast(novos+' registro'+(novos>1?'s':'')+' novo'+(novos>1?'s':'')+(quem?' de '+quem:''));if(!document.querySelector('dialog[open]'))render()}else if(mud&&!document.querySelector('dialog[open]')&&location.hash.slice(1)!=='')render();else syBadgeAtualiza()}
 function syBadge(){const p=P();if(!p||!(S.set.sala||{})[p.id])return '';return `<div class="wrap" id="syb" style="margin-top:8px">${syBadgeTxt()}</div>`}
-function syBadgeTxt(){const on=SYST.ok===true&&navigator.onLine,quando=SYST.ult?hm(SYST.ult):'';
+function syBadgeTxt(){const parado=SYST.ok===true&&SYST.ult&&Date.now()-SYST.ult>120000,on=SYST.ok===true&&navigator.onLine&&!parado,quando=SYST.ult?hm(SYST.ult):'';if(parado&&navigator.onLine)return `<button class="tag late" data-act="syAgora" style="border:0;padding:6px 12px;font-size:.88rem;cursor:pointer">🟡 Tempo real sem atualizar desde ${quando} · tocar para tentar de novo</button>`;
  return `<button class="tag ${on?'ok':SYST.ok===false?'late':''}" data-act="syAgora" style="border:0;padding:6px 12px;font-size:.88rem;cursor:pointer">${!navigator.onLine?'📵 Sem internet: os registros ficam guardados e sobem quando voltar':on?'🟢 Tempo real ligado'+(quando?' · atualizado às '+quando:''):SYST.ok===false?'🟡 Tempo real: '+esc(SYST.err)+' · tocar para tentar de novo':'⏳ Conectando ao tempo real…'}</button>`}
 function syBadgeAtualiza(){const b=$('syb');if(b)b.innerHTML=syBadgeTxt()}
 setInterval(()=>{if(document.visibilityState==='visible')syncAgora().catch(()=>{})},15000);

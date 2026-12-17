@@ -1491,6 +1491,7 @@ function importar(d){{
   if(d.k==='reg'){if(!S.people.some(x=>x.id===d.pid))return {ok:false,msg:'A pessoa desses registros não está neste celular'};const n=mergeLogs(d.logs);S.cur=d.pid;return {ok:true,msg:n+' registro(s) novo(s) de '+(d.de||'cuidador')}}
   if(d.k==='conv3'){const pid=d.p;let ex=S.people.find(x=>x.id===pid);const pap=d.papel==='familiar'?'familiar':'usuario';
    if(ex&&ex.papel!=='usuario'&&ex.papel!=='familiar')return {ok:false,msg:'Este celular é a administração de '+curto(ex.nome)+'. Para testar, use "Ver como familiar" na Ficha.'};
+   if(ex&&ex.papel!==pap){const nomeP=p=>p==='familiar'?'FAMILIAR (só acompanha)':'CUIDADOR(A) (registra os cuidados)';if(!confirm('Neste celular você é '+nomeP(ex.papel)+' de '+curto(ex.nome)+'.\n\nEste link é de '+nomeP(pap)+'. Trocar o papel deste celular?\n\nSe este celular é de outra pessoa, toque em Cancelar e abra o link no celular certo.'))return {ok:false,msg:'Nada mudou. Este celular continua como '+(ex.papel==='familiar'?'familiar':'cuidador(a)')+'.'}}
    if(!ex){ex={id:pid,nome:d.n||'Pessoa cuidada',papel:pap,adminNome:d.de||''};S.people.push(ex)}else{ex.papel=pap;ex.adminNome=d.de||ex.adminNome}
    S.cur=pid;salaReceber(pid,d.sala,pap==='familiar'?'familiar':'cuidador');const sa=SY()[pid];
    if(pap==='familiar'){ex.verGastos=!!d.kg;if(d.kg)sa.kg=d.kg;else{delete sa.kg;S.gastos=(S.gastos||[]).filter(x=>x.pid!==pid)}}else{delete sa.kg;delete ex.verGastos;S.gastos=(S.gastos||[]).filter(x=>x.pid!==pid)}
